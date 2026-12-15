@@ -1,0 +1,298 @@
+
+classDiagram
+
+class BaseEntity {
+    Id : int PK
+    IsDeleted : bool
+    CreatedAtUtc : DateTime
+    ModifiedAtUtc : DateTime?
+}
+
+class AppUser {
+    PublicId : string UQ
+    FirstName : string
+    LastName : string
+    Email : string UQ
+    PasswordHash : string
+    IsAdmin : bool
+    IsEnabled : bool
+    CityId : int? FK
+    Address : string?
+    AcceptedTermsAtUtc : DateTime?
+    TermsVersion : string?
+    TokenVersion : int
+}
+
+class RefreshToken {
+    UserId : int FK
+    TokenHash : string UQ
+    ExpiresAtUtc : DateTime
+    RevokedAtUtc : DateTime?
+}
+
+class PasswordResetToken {
+    UserId : int FK
+    TokenHash : string UQ
+    ExpiresAtUtc : DateTime
+    UsedAtUtc : DateTime?
+}
+
+class City {
+    PublicId : string UQ
+    Name : string
+    CountryName : string
+    PostalCode : string?
+}
+
+class Venue {
+    PublicId : string UQ
+    Name : string
+    Address : string
+    CityId : int FK
+    Latitude : decimal
+    Longitude : decimal
+    Capacity : int
+    Description : string?
+}
+
+class EventCategory {
+    PublicId : string UQ
+    Name : string
+    Slug : string UQ
+    Description : string?
+    IconName : string?
+}
+
+class Event {
+    PublicId : string UQ
+    Title : string
+    Slug : string UQ
+    Description : string
+    OrganizerId : int FK
+    CategoryId : int FK
+    VenueId : int? FK
+    IsOnline : bool
+    OnlineMeetingUrl : string?
+    StartDateUtc : DateTime
+    EndDateUtc : DateTime
+    ImageUrl : string?
+    Status : EventStatus
+    AverageRating : decimal
+    ReviewCount : int
+}
+
+class TicketType {
+    PublicId : string UQ
+    EventId : int FK
+    Name : string
+    Description : string?
+    PriceInBam : decimal
+    QuantityTotal : int
+    QuantitySold : int
+    SalesStartUtc : DateTime
+    SalesEndUtc : DateTime
+    RowVersion : byte[]
+}
+
+class Tag {
+    PublicId : string UQ
+    Name : string
+    Slug : string UQ
+}
+
+class EventTag {
+    EventId : int PK, FK
+    TagId : int PK, FK
+}
+
+class EventFavorite {
+    UserId : int PK, FK
+    EventId : int PK, FK
+    CreatedAtUtc : DateTime
+}
+
+class EventReview {
+    PublicId : string UQ
+    EventId : int FK
+    UserId : int FK
+    Rating : int
+    Comment : string?
+}
+
+class Currency {
+    Code : string UQ
+    Name : string
+    Symbol : string
+    DecimalPlaces : int
+    IsBase : bool
+    IsEnabled : bool
+}
+
+class ExchangeRate {
+    CurrencyId : int FK
+    RateToBase : decimal
+    ValidFromUtc : DateTime
+    Source : string
+}
+
+class Order {
+    PublicId : string UQ
+    OrderNumber : string UQ
+    UserId : int FK
+    Status : OrderStatus
+    CurrencyId : int FK
+    AppliedExchangeRate : decimal
+    PlatformFeePercentSnapshot : decimal
+    SubtotalInBam : decimal
+    PlatformFeeInBam : decimal
+    TotalInBam : decimal
+    TotalInCurrency : decimal
+    AcceptedTermsAtUtc : DateTime
+    ReminderSentAtUtc : DateTime?
+}
+
+class OrderItem {
+    OrderId : int FK
+    TicketTypeId : int FK
+    Quantity : int
+    UnitPriceInBam : decimal
+    LineTotalInBam : decimal
+}
+
+class Ticket {
+    PublicId : string UQ
+    OrderItemId : int FK
+    EventId : int FK
+    TicketTypeId : int FK
+    OwnerUserId : int FK
+    TicketCode : string UQ
+    QrCodePayload : string
+    Status : TicketStatus
+    CheckedInAtUtc : DateTime?
+}
+
+class PaymentTransaction {
+    PublicId : string UQ
+    OrderId : int FK
+    UserId : int FK
+    CurrencyId : int FK
+    AppliedExchangeRate : decimal
+    AmountInBam : decimal
+    AmountInCurrency : decimal
+    StripePaymentIntentId : string
+    Status : TransactionStatus
+    FailureReason : string?
+    ProcessedAtUtc : DateTime
+}
+
+class Refund {
+    PublicId : string UQ
+    OrderId : int FK
+    PaymentTransactionId : int FK
+    CurrencyId : int FK
+    AppliedExchangeRate : decimal
+    AmountInBam : decimal
+    AmountInCurrency : decimal
+    StripeRefundId : string?
+    Reason : string
+    Status : RefundStatus
+    ProcessedAtUtc : DateTime
+}
+
+class Notification {
+    PublicId : string UQ
+    UserId : int FK
+    Title : string
+    Message : string
+    Type : NotificationType
+    RelatedEntityPublicId : string?
+    IsRead : bool
+    ReadAtUtc : DateTime?
+}
+
+class AppSetting {
+    Id : int PK
+    RefundDeadlineHoursBeforeEvent : int
+    ReminderLeadTimeHours : int
+    MaxTicketsPerOrder : int
+    PlatformFeePercent : decimal
+    UpdatedByUserId : int? FK
+    UpdatedAtUtc : DateTime
+}
+
+class BackgroundJobLog {
+    PublicId : string UQ
+    JobName : string
+    StartedAtUtc : DateTime
+    FinishedAtUtc : DateTime?
+    Status : JobStatus
+    ItemsProcessed : int
+    ErrorMessage : string?
+}
+
+%% Inheritance
+BaseEntity <|-- AppUser
+BaseEntity <|-- RefreshToken
+BaseEntity <|-- PasswordResetToken
+BaseEntity <|-- City
+BaseEntity <|-- Venue
+BaseEntity <|-- EventCategory
+BaseEntity <|-- Event
+BaseEntity <|-- TicketType
+BaseEntity <|-- Tag
+BaseEntity <|-- EventReview
+BaseEntity <|-- Currency
+BaseEntity <|-- ExchangeRate
+BaseEntity <|-- Order
+BaseEntity <|-- OrderItem
+BaseEntity <|-- Ticket
+BaseEntity <|-- PaymentTransaction
+BaseEntity <|-- Refund
+BaseEntity <|-- Notification
+BaseEntity <|-- BackgroundJobLog
+
+%% Relationships
+AppUser "1" --> "0..*" RefreshToken : has
+AppUser "1" --> "0..*" PasswordResetToken : has
+
+City "0..1" <-- "0..*" AppUser : lives in
+City "1" --> "0..*" Venue : located in
+
+AppUser "1" --> "0..*" Event : organizes
+EventCategory "1" --> "0..*" Event : categorizes
+Venue "0..1" --> "0..*" Event : hosts
+
+Event "1" --> "1..*" TicketType : offers
+
+Event "1" --> "0..*" EventTag : tagged with
+Tag "1" --> "0..*" EventTag : applied to
+
+AppUser "1" --> "0..*" EventFavorite : favorites
+Event "1" --> "0..*" EventFavorite : favorited by
+
+Event "1" --> "0..*" EventReview : reviewed in
+AppUser "1" --> "0..*" EventReview : writes
+
+Currency "1" --> "0..*" ExchangeRate : has history
+
+AppUser "1" --> "0..*" Order : places
+Currency "1" --> "0..*" Order : billed in
+
+Order "1" --> "1..*" OrderItem : contains
+TicketType "1" --> "0..*" OrderItem : ordered in
+
+OrderItem "1" --> "1..*" Ticket : generates
+TicketType "1" --> "0..*" Ticket : issues
+Event "1" --> "0..*" Ticket : admits to
+AppUser "1" --> "0..*" Ticket : owns
+
+Order "1" --> "0..*" PaymentTransaction : paid via
+AppUser "1" --> "0..*" PaymentTransaction : makes
+Currency "1" --> "0..*" PaymentTransaction : transacted in
+
+Order "1" --> "0..*" Refund : refunded via
+PaymentTransaction "1" --> "0..*" Refund : reverses
+Currency "1" --> "0..*" Refund : refunded in
+
+AppUser "1" --> "0..*" Notification : receives
+AppUser "0..1" <-- "1" AppSetting : updated by
