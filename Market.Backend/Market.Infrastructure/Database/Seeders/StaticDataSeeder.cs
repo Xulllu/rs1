@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.System;
 
 namespace Market.Infrastructure.Database.Seeders;
 
@@ -15,6 +16,7 @@ public static class StaticDataSeeder
     public static void Seed(ModelBuilder modelBuilder)
     {
         SeedCurrencies(modelBuilder);
+        SeedAppSettings(modelBuilder);
     }
 
     /// <summary>
@@ -41,6 +43,23 @@ public static class StaticDataSeeder
                 RateToBase = ExchangeRateEntity.EurRateToBam,
                 ValidFromUtc = new DateTime(1999, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                 Source = "CBBiH (fiksni kurs)",
+                CreatedAtUtc = SeedDateUtc
+            });
+    }
+
+    //Every environment (including production and tests) needs the single AppSettings row so checkout,
+    //refunds, and reminders always have configuration values. The administrator can change them in the
+    //admin panel, but the row must exist.
+    private static void SeedAppSettings(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<AppSettingEntity>().HasData(
+            new AppSettingEntity
+            {
+                Id = 1,
+                RefundDeadlineHoursBeforeEvent = 24,
+                ReminderLeadTimeHours = 24,
+                MaxTicketsPerOrder = 10,
+                PlatformFeePercent = 3.00m,
                 CreatedAtUtc = SeedDateUtc
             });
     }
