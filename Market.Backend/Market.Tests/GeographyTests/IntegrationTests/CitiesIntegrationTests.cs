@@ -1,0 +1,161 @@
+﻿using Market.Application.Common;
+using Market.Application.Modules.Geography.Cities.Commands.Create;
+using Market.Application.Modules.Geography.Cities.Commands.Update;
+using Market.Application.Modules.Geography.Cities.Queries.GetById;
+using Market.Application.Modules.Geography.Cities.Queries.List;
+using System.Net;
+using System.Net.Http.Json;
+
+namespace Market.Tests.GeographyTests.IntegrationTests;
+
+[Collection(IntegrationTestCollection.Name)]
+public class CitiesIntegrationTests
+{
+    private readonly CustomWebApplicationFactory<Program> _factory;
+
+    public CitiesIntegrationTests(CustomWebApplicationFactory<Program> factory)
+    {
+        _factory = factory;
+    }
+
+    private sealed record CreateIdResponse(int Id);
+
+    [Fact]
+    public async Task Post_Cities_NonAdmin_ReturnsForbidden()
+    {
+        var client = await _factory.GetAuthenticatedClientAsync(
+            CustomWebApplicationFactory<Program>.EmployeeEmail,
+            CustomWebApplicationFactory<Program>.EmployeePassword);
+
+        var response = await client.PostAsJsonAsync("/Cities", new CreateCityCommand
+        {
+            Name = $"Mostar-{Guid.NewGuid():N}",
+            CountryCode = "BA"
+        });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Cities_Admin_FullCrudAndFilteringSorting_Works()
+    {
+        var admin = await _factory.GetAuthenticatedClientAsync();
+        var anon = _factory.CreateClient();
+        var uniqueSuffix = Guid.NewGuid().ToString("N")[..6];
+        var createdIds = new List<int>();
+
+        try
+        {
+            var r1 = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
+            {
+                Name = $"AlphaCity-{uniqueSuffix}",
+                CountryCode = "ba",
+                IsEnabled = true
+            });
+            Assert.Equal(HttpStatusCode.Created, r1.StatusCode);
+            var id1 = (await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+            createdIds.Add(id1);
+
+            var r2 = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
+            {
+                Name = $"ZetaCity-{uniqueSuffix}",
+                CountryCode = "HR",
+                IsEnabled = false
+            });
+            Assert.Equal(HttpStatusCode.Created, r2.StatusCode);
+            var id2 = (await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+            createdIds.Add(id2);
+
+            // Anonymous GetById
+            var fetched = await anon.GetFromJsonAsync<GetCityByIdQueryDto>($"/Cities/{id1}");
+            Assert.NotNull(fetched);
+            Assert.Equal($"AlphaCity-{uniqueSuffix}", fetched.Name);
+            Assert.Equal("BA", fetched.CountryCode);
+
+            // Filter by search + sort descending by name
+            var list = await anon.GetFromJsonAsync<PageResult<ListCitiesQueryDto>>(
+                $"/Cities?search={uniqueSuffix}&sortBy=name&sortDirection=desc");
+            Assert.NotNull(list);
+            Assert.Equal(2, list.TotalItems);
+            Assert.Equal(id2, list.Items[0].Id);
+            Assert.Equal(id1, list.Items[1].Id);
+
+            // Filter by countryCode + onlyEnabled
+            var filtered = await anon.GetFromJsonAsync<PageResult<ListCitiesQueryDto>>(
+                $"/Cities?search={uniqueSuffix}&countryCode=BA&onlyEnabled=true");
+            Assert.NotNull(filtered);
+            Assert.Single(filtered.Items);
+            Assert.Equal(id1, filtered.Items[0].Id);
+
+            // Update
+            var updateResponse = await admin.PutAsJsonAsync($"/Cities/{id1}", new UpdateCityCommand
+            {
+                Name = $"AlphaUpdated-{uniqueSuffix}",
+                CountryCode = "BA",
+                IsEnabled = false
+            });
+            Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
+
+            var updated = await anon.GetFromJsonAsync<GetCityByIdQueryDto>($"/Cities/{id1}");
+            Assert.NotNull(updated);
+            Assert.Equal($"AlphaUpdated-{uniqueSuffix}", updated.Name);
+            Assert.False(updated.IsEnabled);
+
+            // Delete & verify 404
+            var deleteResponse = await admin.DeleteAsync($"/Cities/{id1}");
+            Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+            createdIds.Remove(id1);
+
+            var afterDelete = await anon.GetAsync($"/Cities/{id1}");
+            Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
+        }
+        finally
+        {
+            foreach (var id in createdIds)
+                await admin.DeleteAsync($"/Cities/{id}");
+        }
+    }
+
+    [Fact]
+    public async Task Post_Cities_DuplicateNameAndCountry_ReturnsConflict()
+    {
+        var admin = await _factory.GetAuthenticatedClientAsync();
+        var name = $"Tuzla-{Guid.NewGuid():N}";
+
+        var first = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
+        {
+            Name = name,
+            CountryCode = "BA"
+        });
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        var id = (await first.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+
+        try
+        {
+            var duplicate = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
+            {
+                Name = name,
+                CountryCode = "ba"
+            });
+            Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        }
+        finally
+        {
+            await admin.DeleteAsync($"/Cities/{id}");
+        }
+    }
+
+    [Fact]
+    public async Task Post_Cities_InvalidCountryCode_ReturnsBadRequest()
+    {
+        var admin = await _factory.GetAuthenticatedClientAsync();
+
+        var response = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
+        {
+            Name = "Sarajevo",
+            CountryCode = "123"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+}
