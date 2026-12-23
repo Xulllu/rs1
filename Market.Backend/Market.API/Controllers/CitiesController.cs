@@ -4,6 +4,7 @@ using Market.Application.Modules.Geography.Cities.Commands.Update;
 using Market.Application.Modules.Geography.Cities.Queries.GetById;
 using Market.Application.Modules.Geography.Cities.Queries.List;
 using Market.Shared.Constants;
+using Market.Application.Modules.Geography.Cities.Queries.Lookup;
 
 namespace Market.API.Controllers;
 
@@ -14,6 +15,13 @@ public class CitiesController(ISender sender) : ControllerBase
     [HttpGet]
     [AllowAnonymous]
     public async Task<PageResult<ListCitiesQueryDto>> List([FromQuery] ListCitiesQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
+    }
+
+    [HttpGet("lookup")]
+    [AllowAnonymous]
+    public async Task<List<LookupCitiesQueryDto>> Lookup([FromQuery] LookupCitiesQuery query, CancellationToken ct)
     {
         return await sender.Send(query, ct);
     }
