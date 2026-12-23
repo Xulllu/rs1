@@ -5,6 +5,7 @@ using Market.Application.Modules.Geography.Cities.Queries.GetById;
 using Market.Application.Modules.Geography.Cities.Queries.List;
 using System.Net;
 using System.Net.Http.Json;
+using Market.Application.Modules.Geography.Cities.Queries.Lookup;
 
 namespace Market.Tests.GeographyTests.IntegrationTests;
 
@@ -157,5 +158,47 @@ public class CitiesIntegrationTests
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Get_CitiesLookup_FiltersEnabledAndSearch_Works()
+    {
+        var admin = await _factory.GetAuthenticatedClientAsync();
+        var anon = _factory.CreateClient();
+        var suffix = Guid.NewGuid().ToString("N")[..6];
+        var createdIds = new List<int>();
+
+        try
+        {
+            var r1 = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
+            {
+                Name = $"LookupEnabled-{suffix}",
+                CountryCode = "BA",
+                IsEnabled = true
+            });
+            Assert.Equal(HttpStatusCode.Created, r1.StatusCode);
+            createdIds.Add((await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id);
+
+            var r2 = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
+            {
+                Name = $"LookupDisabled-{suffix}",
+                CountryCode = "BA",
+                IsEnabled = false
+            });
+            Assert.Equal(HttpStatusCode.Created, r2.StatusCode);
+            createdIds.Add((await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id);
+
+            var results = await anon.GetFromJsonAsync<List<LookupCitiesQueryDto>>(
+                $"/Cities/lookup?search={suffix}&onlyEnabled=true&limit=5");
+
+            Assert.NotNull(results);
+            Assert.Single(results);
+            Assert.Equal($"LookupEnabled-{suffix}", results[0].Name);
+        }
+        finally
+        {
+            foreach (var id in createdIds)
+                await admin.DeleteAsync($"/Cities/{id}");
+        }
     }
 }
