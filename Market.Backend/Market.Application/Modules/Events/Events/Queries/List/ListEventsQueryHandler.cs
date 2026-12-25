@@ -56,6 +56,18 @@ public sealed class ListEventsQueryHandler(IAppDbContext ctx, IAppCurrentUser cu
         if (request.IsFeatured.HasValue)
             q = q.Where(x => x.IsFeatured == request.IsFeatured.Value);
 
+        if (request.MinPriceInBam.HasValue)
+            q = q.Where(x => x.TicketTypes
+                .Any(t => t.IsActive && t.PriceInBam >= request.MinPriceInBam.Value));
+
+        if (request.MaxPriceInBam.HasValue)
+            q = q.Where(x => x.TicketTypes
+                .Any(t => t.IsActive && t.PriceInBam <= request.MaxPriceInBam.Value));
+
+        if (request.HasAvailableTickets == true)
+            q = q.Where(x => x.TicketTypes
+                .Any(t => t.IsActive && (t.TotalQuantity - t.SoldQuantity) > 0));
+
         if (request.FromUtc.HasValue)
             q = q.Where(x => x.EndUtc >= request.FromUtc.Value.AsUtc());
 

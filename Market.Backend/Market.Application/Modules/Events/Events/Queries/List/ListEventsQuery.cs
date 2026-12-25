@@ -17,4 +17,7 @@ public sealed class ListEventsQuery : BasePagedQuery<ListEventsQueryDto>
     public bool OnlyMine { get; init; }
     public string? SortBy { get; init; }
     public string? SortDirection { get; init; }
+    public decimal? MinPriceInBam { get; init; }
+    public decimal? MaxPriceInBam { get; init; }
+    public bool? HasAvailableTickets { get; init; }
 }
