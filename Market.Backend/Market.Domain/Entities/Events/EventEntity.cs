@@ -31,6 +31,8 @@ public sealed class EventEntity : BaseEntity
 
     public EventStatusType Status { get; set; } = EventStatusType.Draft;
     public bool IsFeatured { get; set; }
+    public decimal AverageRating { get; set; }
+    public int ReviewCount { get; set; }
 
     public ICollection<TicketTypeEntity> TicketTypes { get; private set; } = new List<TicketTypeEntity>();
     public ICollection<EventTagEntity> EventTags { get; private set; } = new List<EventTagEntity>();
@@ -44,5 +46,18 @@ public sealed class EventEntity : BaseEntity
         public const int DescriptionMaxLength = 4000;
         public const int BannerImageUrlMaxLength = 500;
         public const int OnlineMeetingUrlMaxLength = 500;
+    }
+
+    public void RecalculateRating()
+    {
+        if (Reviews.Count == 0)
+        {
+            AverageRating = 0;
+            ReviewCount = 0;
+            return;
+        }
+
+        ReviewCount = Reviews.Count;
+        AverageRating = Math.Round(Reviews.Average(r => (decimal)r.Rating), 2);
     }
 }

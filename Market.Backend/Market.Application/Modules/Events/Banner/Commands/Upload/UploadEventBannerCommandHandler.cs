@@ -1,7 +1,7 @@
 using Market.Application.Common;
 using Market.Application.Abstractions;
 
-namespace Market.Application.Modules.Events.Banner.Commands.UploadBanner;
+namespace Market.Application.Modules.Events.Banner.Commands.Upload;
 
 public sealed class UploadEventBannerCommandHandler(
     IAppDbContext ctx,

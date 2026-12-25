@@ -1,4 +1,4 @@
-namespace Market.Application.Modules.Events.Banner.Commands.DeleteBanner;
+namespace Market.Application.Modules.Events.Banner.Commands.Delete;
 
 public sealed class DeleteEventBannerCommand : IRequest<Unit>
 {

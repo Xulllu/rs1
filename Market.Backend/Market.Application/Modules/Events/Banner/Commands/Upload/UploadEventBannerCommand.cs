@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Market.Application.Modules.Events.Banner.Commands.UploadBanner;
+namespace Market.Application.Modules.Events.Banner.Commands.Upload;
 
 public sealed class UploadEventBannerCommand : IRequest<string>
 {
