@@ -2,6 +2,7 @@
 using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
 using Market.Infrastructure.Email;
+using Market.Infrastructure.Payments;
 using Market.Shared.Constants;
 using Market.Shared.Options;
 using Microsoft.Extensions.Configuration;
@@ -59,6 +60,12 @@ public static class DependencyInjection
 
         // Uploaded files (product images) in wwwroot/uploads
         services.AddSingleton<IFileStorage, LocalFileStorage>();
+
+        // Stripe payment service (demo implementation; swap for real Stripe.net when you have keys)
+        services.AddSingleton<IStripePaymentService, DemoStripePaymentService>();
+
+        // QR code service (demo implementation; swap for real QR library when needed)
+        services.AddSingleton<IQrCodeService, DemoQrCodeService>();
 
         AddExchangeRateProvider(services, configuration);
         AddEmail(services, configuration, env);
