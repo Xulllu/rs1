@@ -9,7 +9,7 @@ using Market.Application.Modules.Geography.Cities.Commands.Create;
 using Market.Domain.Enums;
 using System.Net;
 using System.Net.Http.Json;
-using CreateCheckoutLineRequest = Market.Application.Modules.Checkout.Commands.Create.CheckoutLineRequest;
+using CreateCheckoutLineRequest = Market.Application.Modules.Checkout.Commands.Create.CreateCheckoutLineRequest;
 using CalculateCheckoutLineRequest = Market.Application.Modules.Checkout.Queries.Calculate.CheckoutLineRequest;
 using CalculateCheckoutQuery = Market.Application.Modules.Checkout.Queries.Calculate.CalculateCheckoutQuery;
 using CalculateCheckoutQueryDto = Market.Application.Modules.Checkout.Queries.Calculate.CalculateCheckoutQueryDto;
@@ -119,7 +119,7 @@ public class CheckoutIntegrationTests
 
         var command = new CreateCheckoutCommand
         {
-            Lines = new List<CheckoutLineRequest>
+            Lines = new List<CreateCheckoutLineRequest>
             {
                 new()
                 {
@@ -182,7 +182,7 @@ public class CheckoutIntegrationTests
 
         var command = new CreateCheckoutCommand
         {
-            Lines = new List<CheckoutLineRequest>
+            Lines = new List<CreateCheckoutLineRequest>
             {
                 new()
                 {
@@ -210,7 +210,7 @@ public class CheckoutIntegrationTests
         // Create checkout first
         var createResponse = await admin.PostAsJsonAsync("/Checkout/create", new CreateCheckoutCommand
         {
-            Lines = new List<CheckoutLineRequest>
+            Lines = new List<CreateCheckoutLineRequest>
             {
                 new()
                 {
@@ -249,7 +249,7 @@ public class CheckoutIntegrationTests
         // Create checkout
         var createResponse = await admin.PostAsJsonAsync("/Checkout/create", new CreateCheckoutCommand
         {
-            Lines = new List<CheckoutLineRequest>
+            Lines = new List<CreateCheckoutLineRequest>
             {
                 new()
                 {
@@ -302,7 +302,7 @@ public class CheckoutIntegrationTests
         // Create checkout
         var createResponse = await admin.PostAsJsonAsync("/Checkout/create", new CreateCheckoutCommand
         {
-            Lines = new List<CheckoutLineRequest>
+            Lines = new List<CreateCheckoutLineRequest>
             {
                 new()
                 {

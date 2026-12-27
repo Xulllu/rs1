@@ -6,7 +6,7 @@ public sealed class AttendeeRequest
     public required string Email { get; init; }
 }
 
-public sealed class CheckoutLineRequest
+public sealed class CreateCheckoutLineRequest
 {
     public required Guid TicketTypePublicId { get; init; }
     public required int Quantity { get; init; }
@@ -15,6 +15,6 @@ public sealed class CheckoutLineRequest
 
 public sealed class CreateCheckoutCommand : IRequest<CreateCheckoutCommandDto>
 {
-    public required List<CheckoutLineRequest> Lines { get; init; } = new();
+    public required List<CreateCheckoutLineRequest> Lines { get; init; } = new();
     public required string CurrencyCode { get; init; }
 }
