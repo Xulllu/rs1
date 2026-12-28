@@ -22,4 +22,13 @@ public sealed class DemoStripePaymentService : IStripePaymentService
 
         return Task.FromResult(new PaymentIntentResult(id, secret));
     }
+
+    public Task<RefundResult> RefundAsync(
+        string paymentIntentId,
+        long amountInMinorUnits,
+        CancellationToken ct = default)
+    {
+        var refundId = $"re_demo_{Interlocked.Increment(ref _counter):D6}";
+        return Task.FromResult(new RefundResult(refundId, "succeeded"));
+    }
 }
