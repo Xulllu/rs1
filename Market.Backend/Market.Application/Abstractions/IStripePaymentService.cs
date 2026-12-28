@@ -1,7 +1,7 @@
 ﻿namespace Market.Application.Abstractions;
 
 /// <summary>
-/// Abstraction over Stripe PaymentIntent creation.
+/// Abstraction over Stripe PaymentIntent creation and refunds.
 /// A demo implementation is used in tests; swap in real Stripe.net when you have Stripe keys.
 /// </summary>
 public interface IStripePaymentService
@@ -18,6 +18,14 @@ public interface IStripePaymentService
         string currency,
         IReadOnlyDictionary<string, string> metadata,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Refunds a Stripe PaymentIntent by its external reference.
+    /// </summary>
+    Task<RefundResult> RefundAsync(
+        string paymentIntentId,
+        long amountInMinorUnits,
+        CancellationToken ct = default);
 }
 
 /// <summary>
@@ -26,3 +34,9 @@ public interface IStripePaymentService
 /// <param name="PaymentIntentId">Stripe PaymentIntent id (e.g. "pi_123...").</param>
 /// <param name="ClientSecret">Client secret returned to the frontend (e.g. "pi_123_secret_abc...").</param>
 public sealed record PaymentIntentResult(string PaymentIntentId, string ClientSecret);
+/// <summary>
+/// Result of a Stripe refund.
+/// </summary>
+/// <param name="RefundId">Stripe Refund id (e.g. "re_123...").</param>
+/// <param name="Status">Stripe refund status (e.g. "succeeded").</param>
+public sealed record RefundResult(string RefundId, string Status);
