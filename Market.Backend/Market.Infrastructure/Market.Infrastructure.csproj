@@ -25,6 +25,7 @@
          which has a known vulnerability (GHSA-846f-f764-76mx, reported by "dotnet list package" with the vulnerable option).
          Pinned to the patched version; remove this line once EF Core SqlServer depends on a patched version. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+	<PackageReference Include="QuestPDF" Version="2025.4.1" />
   </ItemGroup>
 
   <ItemGroup>

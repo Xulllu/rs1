@@ -3,6 +3,7 @@ using Market.Infrastructure.Common;
 using Market.Infrastructure.Database;
 using Market.Infrastructure.Email;
 using Market.Infrastructure.Payments;
+using Market.Infrastructure.Pdf;
 using Market.Shared.Constants;
 using Market.Shared.Options;
 using Microsoft.Extensions.Configuration;
@@ -66,6 +67,10 @@ public static class DependencyInjection
 
         // QR code service (demo implementation; swap for real QR library when needed)
         services.AddSingleton<IQrCodeService, DemoQrCodeService>();
+
+        // PDF generation services
+        services.AddKeyedSingleton<IReceiptPdfService, ReceiptPdfService>("Receipt");
+        services.AddKeyedSingleton<ISalesReportPdfService, SalesReportPdfService>("SalesReport");
 
         AddExchangeRateProvider(services, configuration);
         AddEmail(services, configuration, env);
