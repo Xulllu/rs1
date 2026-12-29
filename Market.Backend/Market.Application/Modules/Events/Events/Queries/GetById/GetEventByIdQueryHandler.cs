@@ -12,6 +12,7 @@ public sealed class GetEventByIdQueryHandler(IAppDbContext ctx, IAppCurrentUser 
             .Where(x => x.PublicId == request.PublicId)
             .Select(x => new GetEventByIdQueryDto
             {
+                Id = x.Id,
                 PublicId = x.PublicId,
                 Title = x.Title,
                 Slug = x.Slug,

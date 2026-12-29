@@ -4,6 +4,7 @@ namespace Market.Application.Modules.Events.Events.Queries.GetById;
 
 public sealed class GetEventByIdQueryDto
 {
+    public required int Id { get; init; }
     public required Guid PublicId { get; init; }
     public required string Title { get; init; }
     public required string Slug { get; init; }
