@@ -4,6 +4,7 @@ using Market.Infrastructure.Database;
 using Market.Infrastructure.Email;
 using Market.Infrastructure.Payments;
 using Market.Infrastructure.Pdf;
+using Market.Infrastructure.Services;
 using Market.Shared.Constants;
 using Market.Shared.Options;
 using Microsoft.Extensions.Configuration;
@@ -71,6 +72,10 @@ public static class DependencyInjection
         // PDF generation services
         services.AddKeyedSingleton<IReceiptPdfService, ReceiptPdfService>("Receipt");
         services.AddKeyedSingleton<ISalesReportPdfService, SalesReportPdfService>("SalesReport");
+
+        // Background job: event reminders
+        services.AddHostedService<EventReminderBackgroundService>();
+        services.AddSingleton<EventReminderBackgroundService>();
 
         AddExchangeRateProvider(services, configuration);
         AddEmail(services, configuration, env);
