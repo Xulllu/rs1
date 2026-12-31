@@ -8,11 +8,13 @@ using Market.Application.Modules.Auth.Commands.ResetPassword;
 using Market.Application.Modules.Auth.Commands.UpdateMe;
 using Market.Application.Modules.Auth.Queries.GetMe;
 using Market.Shared.Dtos;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Market.API.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[EnableRateLimiting("fixed")]
 public sealed class AuthController(IMediator mediator) : ControllerBase
 {
     /// <summary>

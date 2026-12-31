@@ -26,7 +26,7 @@ public class TicketTypesController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize]
     public async Task<ActionResult<Guid>> Create(CreateTicketTypeCommand command, CancellationToken ct)
     {
         Guid publicId = await sender.Send(command, ct);
@@ -34,7 +34,7 @@ public class TicketTypesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{publicId:guid}")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize]
     public async Task Update(Guid publicId, UpdateTicketTypeCommand command, CancellationToken ct)
     {
         command.PublicId = publicId;
@@ -42,7 +42,7 @@ public class TicketTypesController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{publicId:guid}")]
-    [Authorize(Policy = PolicyNames.Admin)]
+    [Authorize]
     public async Task Delete(Guid publicId, CancellationToken ct)
     {
         await sender.Send(new DeleteTicketTypeCommand { PublicId = publicId }, ct);

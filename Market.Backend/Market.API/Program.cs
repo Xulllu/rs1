@@ -1,4 +1,5 @@
-﻿using Market.API;
+﻿using AspNetCoreRateLimit;
+using Market.API;
 using Market.API.Middleware;
 using Market.Application;
 using Market.Infrastructure;
@@ -77,6 +78,13 @@ public partial class Program
                     });
             });
 
+            // Rate limiting for Auth and Checkout endpoints
+            builder.Services.AddMemoryCache();
+            builder.Services.Configure<IpRateLimitOptions>(builder.Configuration.GetSection("RateLimiting"));
+            builder.Services.AddSingleton<IRateLimitCounterStore, MemoryCacheRateLimitCounterStore>();
+            builder.Services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
+            builder.Services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
+            builder.Services.AddSingleton<IProcessingStrategy, AsyncKeyLockProcessingStrategy>();
             var app = builder.Build();
 
             // ---------------------------------------------------------
@@ -100,6 +108,7 @@ public partial class Program
             // UseCors ide prije UseAuthentication i UseAuthorization
             app.UseCors(CorsPolicyName);
 
+            app.UseIpRateLimiting();
             // Static files from wwwroot (uploaded images in wwwroot/uploads, see LocalFileStorage).
             // Placed before authentication/authorization, so they are served anonymously.
             app.UseStaticFiles();
