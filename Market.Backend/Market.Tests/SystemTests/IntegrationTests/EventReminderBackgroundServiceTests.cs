@@ -29,7 +29,17 @@ public class EventReminderBackgroundServiceTests
         var ctx = scope.ServiceProvider.GetRequiredService<IAppDbContext>();
         var cts = new CancellationTokenSource();
 
-        // Arrange: create a city, venue, event, ticket type, user, and paid order
+        // Arrange: mark any pre-existing paid orders without reminders as already reminded
+        // so they don't match the reminder query (leftovers from other tests in this shared collection).
+        var existingOrders = await ctx.Orders
+            .Where(o => o.Status == OrderStatusType.Paid && o.ReminderSentAtUtc == null)
+            .ToListAsync(cts.Token);
+        foreach (var o in existingOrders)
+        {
+            o.ReminderSentAtUtc = DateTime.UtcNow.AddDays(-1);
+        }
+        await ctx.SaveChangesAsync(cts.Token);
+
         var settings = new AppSettingEntity { ReminderLeadTimeHours = 24 };
         ctx.AppSettings.Add(settings);
         await ctx.SaveChangesAsync(cts.Token);

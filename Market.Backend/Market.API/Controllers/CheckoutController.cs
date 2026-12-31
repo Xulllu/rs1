@@ -4,11 +4,13 @@ using Market.Application.Modules.Checkout.Commands.CreatePaymentIntent;
 using Market.Application.Modules.Checkout.Queries.Calculate;
 using Market.Shared.Constants;
 using Market.Application.Modules.Checkout.Commands.Confirm;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Market.API.Controllers;
 
 [ApiController]
 [Route("[controller]")]
+[EnableRateLimiting("fixed")]
 public class CheckoutController(ISender sender) : ControllerBase
 {
     [HttpPost("calculate")]
