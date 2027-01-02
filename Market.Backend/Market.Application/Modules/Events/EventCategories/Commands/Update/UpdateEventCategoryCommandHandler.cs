@@ -8,10 +8,10 @@ public sealed class UpdateEventCategoryCommandHandler(IAppDbContext ctx)
     public async Task<Unit> Handle(UpdateEventCategoryCommand request, CancellationToken ct)
     {
         var category = await ctx.EventCategories
-            .FirstOrDefaultAsync(x => x.Id == request.Id, ct);
+            .FirstOrDefaultAsync(x => x.PublicId == request.PublicId, ct);
 
         if (category is null)
-            throw new MarketNotFoundException($"Event category (ID={request.Id}) was not found.");
+            throw new MarketNotFoundException($"Event category (PublicId={request.PublicId}) was not found.");
 
         var name = request.Name.Trim();
         var slug = request.Slug.TrimToNull()
@@ -21,7 +21,7 @@ public sealed class UpdateEventCategoryCommandHandler(IAppDbContext ctx)
             throw new MarketBusinessRuleException("eventCategory.invalidSlug", "A valid slug could not be generated from the category name.");
 
         var duplicateSlug = await ctx.EventCategories
-            .AnyAsync(x => x.Id != request.Id && x.Slug == slug, ct);
+            .AnyAsync(x => x.PublicId != request.PublicId && x.Slug == slug, ct);
 
         if (duplicateSlug)
             throw new MarketConflictException($"Event category with slug '{slug}' already exists.");

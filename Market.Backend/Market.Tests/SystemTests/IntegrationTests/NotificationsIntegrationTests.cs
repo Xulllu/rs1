@@ -18,7 +18,7 @@ public class NotificationsIntegrationTests
         _factory = factory;
     }
 
-    private sealed record CreateIdResponse(int Id);
+    private sealed record CreateIdResponse(Guid PublicId);
 
     [Fact]
     public async Task Get_Notifications_Anonymous_Returns401()
@@ -36,7 +36,7 @@ public class NotificationsIntegrationTests
         var admin = await _factory.GetAuthenticatedClientAsync();
         var anon = _factory.CreateClient();
         var uniqueSuffix = Guid.NewGuid().ToString("N")[..6];
-        var createdIds = new List<int>();
+        var createdIds = new List<Guid>();
 
         try
         {
@@ -49,11 +49,11 @@ public class NotificationsIntegrationTests
                 Message = $"Test message {uniqueSuffix}"
             });
             Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
-            var id = (await createResponse.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id);
+            var publicId = (await createResponse.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId);
 
             // GetById as admin
-            var fetched = await admin.GetFromJsonAsync<GetNotificationByIdQueryDto>($"/Notifications/{id}");
+            var fetched = await admin.GetFromJsonAsync<GetNotificationByIdQueryDto>($"/Notifications/{publicId}");
             Assert.NotNull(fetched);
             Assert.Equal($"Reminder {uniqueSuffix}", fetched.Title);
             Assert.False(fetched.IsRead);
@@ -62,19 +62,19 @@ public class NotificationsIntegrationTests
             var list = await admin.GetFromJsonAsync<PageResult<ListNotificationsQueryDto>>("/Notifications");
             Assert.NotNull(list);
             Assert.True(list.TotalItems >= 1);
-            Assert.Contains(list.Items, x => x.Id == id);
+            Assert.Contains(list.Items, x => x.PublicId == publicId);
 
             // Filter only unread
             var unread = await admin.GetFromJsonAsync<PageResult<ListNotificationsQueryDto>>(
                 "/Notifications?onlyUnread=true");
             Assert.NotNull(unread);
-            Assert.Contains(unread.Items, x => x.Id == id);
+            Assert.Contains(unread.Items, x => x.PublicId == publicId);
 
             // Mark as read
-            var markRead = await admin.PostAsync($"/Notifications/{id}/read", null);
+            var markRead = await admin.PostAsync($"/Notifications/{publicId}/read", null);
             Assert.Equal(HttpStatusCode.NoContent, markRead.StatusCode);
 
-            var afterRead = await admin.GetFromJsonAsync<GetNotificationByIdQueryDto>($"/Notifications/{id}");
+            var afterRead = await admin.GetFromJsonAsync<GetNotificationByIdQueryDto>($"/Notifications/{publicId}");
             Assert.NotNull(afterRead);
             Assert.True(afterRead.IsRead);
             Assert.NotNull(afterRead.ReadAtUtc);
@@ -87,8 +87,8 @@ public class NotificationsIntegrationTests
                 Title = $"Second {uniqueSuffix}",
                 Message = "Second message"
             });
-            var id2 = (await create2.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id2);
+            var publicId2 = (await create2.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId2);
 
             var markAllRead = await admin.PostAsync("/Notifications/read-all", null);
             Assert.Equal(HttpStatusCode.OK, markAllRead.StatusCode);
@@ -96,11 +96,11 @@ public class NotificationsIntegrationTests
             Assert.True(count >= 1);
 
             // Delete first notification
-            var deleteResponse = await admin.DeleteAsync($"/Notifications/{id}");
+            var deleteResponse = await admin.DeleteAsync($"/Notifications/{publicId}");
             Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
-            createdIds.Remove(id);
+            createdIds.Remove(publicId);
 
-            var afterDelete = await admin.GetAsync($"/Notifications/{id}");
+            var afterDelete = await admin.GetAsync($"/Notifications/{publicId}");
             Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
         }
         finally
@@ -124,7 +124,7 @@ public class NotificationsIntegrationTests
             Title = "Private",
             Message = "Private message"
         });
-        var id = (await createResponse.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var publicId = (await createResponse.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
 
         try
         {
@@ -132,12 +132,12 @@ public class NotificationsIntegrationTests
                 CustomWebApplicationFactory<Program>.EmployeeEmail,
                 CustomWebApplicationFactory<Program>.EmployeePassword);
 
-            var response = await employee.GetAsync($"/Notifications/{id}");
+            var response = await employee.GetAsync($"/Notifications/{publicId}");
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         }
         finally
         {
-            await admin.DeleteAsync($"/Notifications/{id}");
+            await admin.DeleteAsync($"/Notifications/{publicId}");
         }
     }
 }

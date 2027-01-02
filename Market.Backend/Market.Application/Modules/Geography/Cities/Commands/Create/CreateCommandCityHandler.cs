@@ -3,9 +3,9 @@
 namespace Market.Application.Modules.Geography.Cities.Commands.Create;
 
 public sealed class CreateCityCommandHandler(IAppDbContext ctx)
-    : IRequestHandler<CreateCityCommand, int>
+    : IRequestHandler<CreateCityCommand, Guid>
 {
-    public async Task<int> Handle(CreateCityCommand request, CancellationToken ct)
+    public async Task<Guid> Handle(CreateCityCommand request, CancellationToken ct)
     {
         var name = request.Name.Trim();
         var countryCode = request.CountryCode.Trim().ToUpperInvariant();
@@ -18,6 +18,7 @@ public sealed class CreateCityCommandHandler(IAppDbContext ctx)
 
         var city = new CityEntity
         {
+            PublicId = Guid.NewGuid(),
             Name = name,
             CountryCode = countryCode,
             IsEnabled = request.IsEnabled
@@ -26,6 +27,6 @@ public sealed class CreateCityCommandHandler(IAppDbContext ctx)
         ctx.Cities.Add(city);
         await ctx.SaveChangesAsync(ct);
 
-        return city.Id;
+        return city.PublicId;
     }
 }

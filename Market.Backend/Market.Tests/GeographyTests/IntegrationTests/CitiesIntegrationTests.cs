@@ -19,7 +19,7 @@ public class CitiesIntegrationTests
         _factory = factory;
     }
 
-    private sealed record CreateIdResponse(int Id);
+    private sealed record CreateIdResponse(Guid PublicId);
 
     [Fact]
     public async Task Post_Cities_NonAdmin_ReturnsForbidden()
@@ -43,7 +43,7 @@ public class CitiesIntegrationTests
         var admin = await _factory.GetAuthenticatedClientAsync();
         var anon = _factory.CreateClient();
         var uniqueSuffix = Guid.NewGuid().ToString("N")[..6];
-        var createdIds = new List<int>();
+        var createdIds = new List<Guid>();
 
         try
         {
@@ -54,8 +54,8 @@ public class CitiesIntegrationTests
                 IsEnabled = true
             });
             Assert.Equal(HttpStatusCode.Created, r1.StatusCode);
-            var id1 = (await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id1);
+            var publicId1 = (await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId1);
 
             var r2 = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
             {
@@ -64,11 +64,11 @@ public class CitiesIntegrationTests
                 IsEnabled = false
             });
             Assert.Equal(HttpStatusCode.Created, r2.StatusCode);
-            var id2 = (await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id2);
+            var publicId2 = (await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId2);
 
             // Anonymous GetById
-            var fetched = await anon.GetFromJsonAsync<GetCityByIdQueryDto>($"/Cities/{id1}");
+            var fetched = await anon.GetFromJsonAsync<GetCityByIdQueryDto>($"/Cities/{publicId1}");
             Assert.NotNull(fetched);
             Assert.Equal($"AlphaCity-{uniqueSuffix}", fetched.Name);
             Assert.Equal("BA", fetched.CountryCode);
@@ -78,18 +78,18 @@ public class CitiesIntegrationTests
                 $"/Cities?search={uniqueSuffix}&sortBy=name&sortDirection=desc");
             Assert.NotNull(list);
             Assert.Equal(2, list.TotalItems);
-            Assert.Equal(id2, list.Items[0].Id);
-            Assert.Equal(id1, list.Items[1].Id);
+            Assert.Equal(publicId2, list.Items[0].PublicId);
+            Assert.Equal(publicId1, list.Items[1].PublicId);
 
             // Filter by countryCode + onlyEnabled
             var filtered = await anon.GetFromJsonAsync<PageResult<ListCitiesQueryDto>>(
                 $"/Cities?search={uniqueSuffix}&countryCode=BA&onlyEnabled=true");
             Assert.NotNull(filtered);
             Assert.Single(filtered.Items);
-            Assert.Equal(id1, filtered.Items[0].Id);
+            Assert.Equal(publicId1, filtered.Items[0].PublicId);
 
             // Update
-            var updateResponse = await admin.PutAsJsonAsync($"/Cities/{id1}", new UpdateCityCommand
+            var updateResponse = await admin.PutAsJsonAsync($"/Cities/{publicId1}", new UpdateCityCommand
             {
                 Name = $"AlphaUpdated-{uniqueSuffix}",
                 CountryCode = "BA",
@@ -97,17 +97,17 @@ public class CitiesIntegrationTests
             });
             Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
 
-            var updated = await anon.GetFromJsonAsync<GetCityByIdQueryDto>($"/Cities/{id1}");
+            var updated = await anon.GetFromJsonAsync<GetCityByIdQueryDto>($"/Cities/{publicId1}");
             Assert.NotNull(updated);
             Assert.Equal($"AlphaUpdated-{uniqueSuffix}", updated.Name);
             Assert.False(updated.IsEnabled);
 
             // Delete & verify 404
-            var deleteResponse = await admin.DeleteAsync($"/Cities/{id1}");
+            var deleteResponse = await admin.DeleteAsync($"/Cities/{publicId1}");
             Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
-            createdIds.Remove(id1);
+            createdIds.Remove(publicId1);
 
-            var afterDelete = await anon.GetAsync($"/Cities/{id1}");
+            var afterDelete = await anon.GetAsync($"/Cities/{publicId1}");
             Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
         }
         finally
@@ -129,7 +129,7 @@ public class CitiesIntegrationTests
             CountryCode = "BA"
         });
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        var id = (await first.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var publicId = (await first.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
 
         try
         {
@@ -142,7 +142,7 @@ public class CitiesIntegrationTests
         }
         finally
         {
-            await admin.DeleteAsync($"/Cities/{id}");
+            await admin.DeleteAsync($"/Cities/{publicId}");
         }
     }
 
@@ -166,7 +166,7 @@ public class CitiesIntegrationTests
         var admin = await _factory.GetAuthenticatedClientAsync();
         var anon = _factory.CreateClient();
         var suffix = Guid.NewGuid().ToString("N")[..6];
-        var createdIds = new List<int>();
+        var createdIds = new List<Guid>();
 
         try
         {
@@ -177,7 +177,7 @@ public class CitiesIntegrationTests
                 IsEnabled = true
             });
             Assert.Equal(HttpStatusCode.Created, r1.StatusCode);
-            createdIds.Add((await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id);
+            createdIds.Add((await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId);
 
             var r2 = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
             {
@@ -186,7 +186,7 @@ public class CitiesIntegrationTests
                 IsEnabled = false
             });
             Assert.Equal(HttpStatusCode.Created, r2.StatusCode);
-            createdIds.Add((await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id);
+            createdIds.Add((await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId);
 
             var results = await anon.GetFromJsonAsync<List<LookupCitiesQueryDto>>(
                 $"/Cities/lookup?search={suffix}&onlyEnabled=true&limit=5");

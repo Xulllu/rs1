@@ -31,6 +31,7 @@ public sealed class ListTagsQueryHandler(IAppDbContext ctx)
         var projected = q.Select(x => new ListTagsQueryDto
         {
             Id = x.Id,
+            PublicId = x.PublicId,
             Name = x.Name,
             Slug = x.Slug
         });

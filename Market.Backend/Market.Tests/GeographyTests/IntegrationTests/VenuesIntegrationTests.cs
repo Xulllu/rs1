@@ -19,10 +19,9 @@ public class VenuesIntegrationTests
         _factory = factory;
     }
 
-    private sealed record CreateIdResponse(int Id);
     private sealed record CreatePublicIdResponse(Guid PublicId);
 
-    private async Task<int> CreateCityAsync(HttpClient admin, string name, bool isEnabled = true)
+    private async Task<Guid> CreateCityAsync(HttpClient admin, string name, bool isEnabled = true)
     {
         var resp = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
         {
@@ -31,7 +30,7 @@ public class VenuesIntegrationTests
             IsEnabled = isEnabled
         });
         Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
-        return (await resp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        return (await resp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
     }
 
     [Fact]
@@ -43,7 +42,7 @@ public class VenuesIntegrationTests
 
         var response = await employee.PostAsJsonAsync("/Venues", new CreateVenueCommand
         {
-            CityId = 1,
+            CityPublicId = Guid.Empty,
             Name = "Skenderija",
             Address = "Terezija bb",
             Capacity = 5000
@@ -66,7 +65,7 @@ public class VenuesIntegrationTests
         {
             var r1 = await admin.PostAsJsonAsync("/Venues", new CreateVenueCommand
             {
-                CityId = cityId,
+                CityPublicId = cityId,
                 Name = $"Small Hall {suffix}",
                 Address = "Ulica 1",
                 Capacity = 300,
@@ -80,7 +79,7 @@ public class VenuesIntegrationTests
 
             var r2 = await admin.PostAsJsonAsync("/Venues", new CreateVenueCommand
             {
-                CityId = cityId,
+                CityPublicId = cityId,
                 Name = $"Big Arena {suffix}",
                 Address = "Ulica 2",
                 Capacity = 8000,
@@ -100,7 +99,7 @@ public class VenuesIntegrationTests
 
             // Filter by cityId + sort by capacity descending
             var list = await anon.GetFromJsonAsync<PageResult<ListVenuesQueryDto>>(
-                $"/Venues?cityId={cityId}&sortBy=capacity&sortDirection=desc");
+                $"/Venues?cityPublicId={cityId}&sortBy=capacity&sortDirection=desc");
             Assert.NotNull(list);
             Assert.Equal(2, list.TotalItems);
             Assert.Equal(id2, list.Items[0].PublicId);
@@ -120,7 +119,7 @@ public class VenuesIntegrationTests
             // Update venue
             var updateResp = await admin.PutAsJsonAsync($"/Venues/{id1}", new UpdateVenueCommand
             {
-                CityId = cityId,
+                CityPublicId = cityId,
                 Name = $"Small Hall Updated {suffix}",
                 Address = "Ulica 1A",
                 Capacity = 450,
@@ -161,7 +160,7 @@ public class VenuesIntegrationTests
 
         var onlyLat = await admin.PostAsJsonAsync("/Venues", new CreateVenueCommand
         {
-            CityId = 1,
+            CityPublicId = Guid.Empty,
             Name = "Incomplete GPS",
             Address = "Test 1",
             Capacity = 100,
@@ -172,7 +171,7 @@ public class VenuesIntegrationTests
 
         var outOfRange = await admin.PostAsJsonAsync("/Venues", new CreateVenueCommand
         {
-            CityId = 1,
+            CityPublicId = Guid.Empty,
             Name = "Bad GPS",
             Address = "Test 2",
             Capacity = 100,
@@ -192,7 +191,7 @@ public class VenuesIntegrationTests
         {
             var resp = await admin.PostAsJsonAsync("/Venues", new CreateVenueCommand
             {
-                CityId = cityId,
+                CityPublicId = cityId,
                 Name = "Test Hall",
                 Address = "Test 1",
                 Capacity = 200

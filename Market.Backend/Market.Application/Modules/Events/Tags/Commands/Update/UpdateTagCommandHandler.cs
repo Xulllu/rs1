@@ -7,9 +7,9 @@ public sealed class UpdateTagCommandHandler(IAppDbContext ctx)
 {
     public async Task<Unit> Handle(UpdateTagCommand request, CancellationToken ct)
     {
-        var tag = await ctx.Tags.FirstOrDefaultAsync(x => x.Id == request.Id, ct);
+        var tag = await ctx.Tags.FirstOrDefaultAsync(x => x.PublicId == request.PublicId, ct);
         if (tag is null)
-            throw new MarketNotFoundException($"Tag (ID={request.Id}) was not found.");
+            throw new MarketNotFoundException($"Tag (PublicId={request.PublicId}) was not found.");
 
         var name = request.Name.Trim();
         var slug = request.Slug.TrimToNull()
@@ -18,7 +18,7 @@ public sealed class UpdateTagCommandHandler(IAppDbContext ctx)
         if (string.IsNullOrEmpty(slug))
             throw new MarketBusinessRuleException("tag.invalidSlug", "A valid slug could not be generated from the tag name.");
 
-        var duplicate = await ctx.Tags.AnyAsync(x => x.Id != request.Id && x.Slug == slug, ct);
+        var duplicate = await ctx.Tags.AnyAsync(x => x.PublicId != request.PublicId && x.Slug == slug, ct);
         if (duplicate)
             throw new MarketConflictException($"Tag with slug '{slug}' already exists.");
 

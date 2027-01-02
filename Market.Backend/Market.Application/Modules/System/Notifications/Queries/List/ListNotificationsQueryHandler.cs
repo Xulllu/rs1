@@ -34,17 +34,22 @@ public sealed class ListNotificationsQueryHandler(IAppDbContext ctx, IAppCurrent
                 : q.OrderBy(x => x.CreatedAtUtc)
         };
 
-        var projected = q.Select(x => new ListNotificationsQueryDto
-        {
-            Id = x.Id,
-            Type = x.Type,
-            Title = x.Title,
-            Message = x.Message,
-            IsRead = x.IsRead,
-            ReadAtUtc = x.ReadAtUtc,
-            RelatedEventId = x.RelatedEventId,
-            CreatedAtUtc = x.CreatedAtUtc
-        });
+        // Left join to get RelatedEvent's PublicId (can't use ?. in Select expression tree)
+        var projected = from n in q
+                        join e in ctx.Events on n.RelatedEventId equals e.Id into gj
+                        from e in gj.DefaultIfEmpty()
+                        select new ListNotificationsQueryDto
+                        {
+                            Id = n.Id,
+                            PublicId = n.PublicId,
+                            Type = n.Type,
+                            Title = n.Title,
+                            Message = n.Message,
+                            IsRead = n.IsRead,
+                            ReadAtUtc = n.ReadAtUtc,
+                            RelatedEventPublicId = e.PublicId,
+                            CreatedAtUtc = n.CreatedAtUtc
+                        };
 
         return await PageResult<ListNotificationsQueryDto>.FromQueryableAsync(projected, request.Paging, ct);
     }

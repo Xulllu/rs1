@@ -51,6 +51,11 @@ namespace Market.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<Guid>("PublicId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -288,6 +293,11 @@ namespace Market.Infrastructure.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<Guid>("PublicId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -409,6 +419,11 @@ namespace Market.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<Guid>("PublicId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
+
                     b.Property<string>("Symbol")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -437,6 +452,7 @@ namespace Market.Infrastructure.Migrations
                             IsDeleted = false,
                             IsEnabled = true,
                             Name = "Konvertibilna marka",
+                            PublicId = new Guid("00000000-0000-0000-0000-000000000000"),
                             Symbol = "KM"
                         },
                         new
@@ -449,6 +465,7 @@ namespace Market.Infrastructure.Migrations
                             IsDeleted = false,
                             IsEnabled = true,
                             Name = "Euro",
+                            PublicId = new Guid("00000000-0000-0000-0000-000000000000"),
                             Symbol = "€"
                         },
                         new
@@ -461,6 +478,7 @@ namespace Market.Infrastructure.Migrations
                             IsDeleted = false,
                             IsEnabled = true,
                             Name = "Američki dolar",
+                            PublicId = new Guid("00000000-0000-0000-0000-000000000000"),
                             Symbol = "$"
                         },
                         new
@@ -473,6 +491,7 @@ namespace Market.Infrastructure.Migrations
                             IsDeleted = false,
                             IsEnabled = true,
                             Name = "Švicarski franak",
+                            PublicId = new Guid("00000000-0000-0000-0000-000000000000"),
                             Symbol = "CHF"
                         },
                         new
@@ -485,6 +504,7 @@ namespace Market.Infrastructure.Migrations
                             IsDeleted = false,
                             IsEnabled = true,
                             Name = "Britanska funta",
+                            PublicId = new Guid("00000000-0000-0000-0000-000000000000"),
                             Symbol = "£"
                         },
                         new
@@ -497,6 +517,7 @@ namespace Market.Infrastructure.Migrations
                             IsDeleted = false,
                             IsEnabled = true,
                             Name = "Srpski dinar",
+                            PublicId = new Guid("00000000-0000-0000-0000-000000000000"),
                             Symbol = "RSD"
                         });
                 });
@@ -520,6 +541,11 @@ namespace Market.Infrastructure.Migrations
 
                     b.Property<DateTime?>("ModifiedAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PublicId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
 
                     b.Property<decimal>("RateToBase")
                         .HasPrecision(18, 6)
@@ -548,6 +574,7 @@ namespace Market.Infrastructure.Migrations
                             CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             CurrencyId = 2,
                             IsDeleted = false,
+                            PublicId = new Guid("00000000-0000-0000-0000-000000000000"),
                             RateToBase = 1.95583m,
                             Source = "CBBiH (fiksni kurs)",
                             ValidFromUtc = new DateTime(1999, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
@@ -584,6 +611,11 @@ namespace Market.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("PublicId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
 
                     b.HasKey("Id");
 
@@ -639,7 +671,9 @@ namespace Market.Infrastructure.Migrations
                         .HasColumnType("nvarchar(150)");
 
                     b.Property<Guid>("PublicId")
-                        .HasColumnType("uniqueidentifier");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
 
                     b.HasKey("Id");
 
@@ -927,6 +961,11 @@ namespace Market.Infrastructure.Migrations
 
                     b.Property<DateTime?>("ModifiedAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<Guid>("PublicId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWID()");
 
                     b.Property<DateTime?>("ReadAtUtc")
                         .HasColumnType("datetime2");

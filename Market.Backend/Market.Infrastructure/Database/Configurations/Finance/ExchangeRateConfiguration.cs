@@ -11,6 +11,11 @@ public sealed class ExchangeRateConfiguration : IEntityTypeConfiguration<Exchang
 
         // decimal(18,6) instead of the app-wide decimal(18,2): rates such as 0.016688 (RSD) need 6 decimals.
         builder
+            .Property(x => x.PublicId)
+            .HasDefaultValueSql("NEWID()")
+            .ValueGeneratedOnAdd();
+
+        builder
             .Property(x => x.RateToBase)
             .HasPrecision(ExchangeRateEntity.Constraints.RatePrecision, ExchangeRateEntity.Constraints.RateScale);
 

@@ -9,6 +9,10 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
     {
         builder.ToTable("Notifications");
 
+        builder.Property(x => x.PublicId)
+            .HasDefaultValueSql("NEWID()")
+            .ValueGeneratedOnAdd();
+
         builder.Property(x => x.Title)
             .IsRequired()
             .HasMaxLength(NotificationEntity.Constraints.TitleMaxLength);

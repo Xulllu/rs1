@@ -40,11 +40,11 @@ public class OrdersController(ISender sender) : ControllerBase
         return File(result.PdfBytes, "application/pdf", result.FileName);
     }
 
-    [HttpGet("{eventId:int}/sales-report")]
+    [HttpGet("{eventPublicId:guid}/sales-report")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task<IActionResult> SalesReport(int eventId, [FromQuery] DateTime? fromUtc, [FromQuery] DateTime? toUtc, CancellationToken ct)
+    public async Task<IActionResult> SalesReport(Guid eventPublicId, [FromQuery] DateTime? fromUtc, [FromQuery] DateTime? toUtc, CancellationToken ct)
     {
-        var result = await sender.Send(new GetEventSalesReportQuery { EventId = eventId, FromUtc = fromUtc, ToUtc = toUtc }, ct);
+        var result = await sender.Send(new GetEventSalesReportQuery { EventPublicId = eventPublicId, FromUtc = fromUtc, ToUtc = toUtc }, ct);
         return File(result.PdfBytes, "application/pdf", result.FileName);
     }
 }

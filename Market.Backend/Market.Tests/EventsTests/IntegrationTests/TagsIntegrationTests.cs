@@ -19,7 +19,7 @@ public class TagsIntegrationTests
         _factory = factory;
     }
 
-    private sealed record CreateIdResponse(int Id);
+    private sealed record CreateIdResponse(Guid PublicId);
 
     [Fact]
     public async Task Post_Tags_NonAdmin_ReturnsForbidden()
@@ -42,7 +42,7 @@ public class TagsIntegrationTests
         var admin = await _factory.GetAuthenticatedClientAsync();
         var anon = _factory.CreateClient();
         var uniqueSuffix = Guid.NewGuid().ToString("N")[..6];
-        var createdIds = new List<int>();
+        var createdIds = new List<Guid>();
 
         try
         {
@@ -52,8 +52,8 @@ public class TagsIntegrationTests
                 Name = $"Concert {uniqueSuffix}"
             });
             Assert.Equal(HttpStatusCode.Created, r1.StatusCode);
-            var id1 = (await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id1);
+            var publicId1 = (await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId1);
 
             // Custom slug
             var r2 = await admin.PostAsJsonAsync("/Tags", new CreateTagCommand
@@ -62,11 +62,11 @@ public class TagsIntegrationTests
                 Slug = $"festival-{uniqueSuffix}"
             });
             Assert.Equal(HttpStatusCode.Created, r2.StatusCode);
-            var id2 = (await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id2);
+            var publicId2 = (await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId2);
 
             // Anonymous GetById verifies auto-generated slug
-            var fetched = await anon.GetFromJsonAsync<GetTagByIdQueryDto>($"/Tags/{id1}");
+            var fetched = await anon.GetFromJsonAsync<GetTagByIdQueryDto>($"/Tags/{publicId1}");
             Assert.NotNull(fetched);
             Assert.Equal($"concert-{uniqueSuffix}", fetched.Slug);
             Assert.Equal($"Concert {uniqueSuffix}", fetched.Name);
@@ -78,24 +78,24 @@ public class TagsIntegrationTests
             Assert.Equal(2, list.TotalItems);
 
             // Update tag
-            var updateResp = await admin.PutAsJsonAsync($"/Tags/{id1}", new UpdateTagCommand
+            var updateResp = await admin.PutAsJsonAsync($"/Tags/{publicId1}", new UpdateTagCommand
             {
                 Name = $"Concert Updated {uniqueSuffix}",
                 Slug = $"concert-updated-{uniqueSuffix}"
             });
             Assert.Equal(HttpStatusCode.NoContent, updateResp.StatusCode);
 
-            var updated = await anon.GetFromJsonAsync<GetTagByIdQueryDto>($"/Tags/{id1}");
+            var updated = await anon.GetFromJsonAsync<GetTagByIdQueryDto>($"/Tags/{publicId1}");
             Assert.NotNull(updated);
             Assert.Equal($"Concert Updated {uniqueSuffix}", updated.Name);
             Assert.Equal($"concert-updated-{uniqueSuffix}", updated.Slug);
 
             // Delete tag
-            var deleteResp = await admin.DeleteAsync($"/Tags/{id2}");
+            var deleteResp = await admin.DeleteAsync($"/Tags/{publicId2}");
             Assert.Equal(HttpStatusCode.NoContent, deleteResp.StatusCode);
-            createdIds.Remove(id2);
+            createdIds.Remove(publicId2);
 
-            var afterDelete = await anon.GetAsync($"/Tags/{id2}");
+            var afterDelete = await anon.GetAsync($"/Tags/{publicId2}");
             Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
         }
         finally

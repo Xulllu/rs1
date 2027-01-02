@@ -3,9 +3,9 @@
 namespace Market.Application.Modules.Events.EventCategories.Commands.Create;
 
 public sealed class CreateEventCategoryCommandHandler(IAppDbContext ctx)
-    : IRequestHandler<CreateEventCategoryCommand, int>
+    : IRequestHandler<CreateEventCategoryCommand, Guid>
 {
-    public async Task<int> Handle(CreateEventCategoryCommand request, CancellationToken ct)
+    public async Task<Guid> Handle(CreateEventCategoryCommand request, CancellationToken ct)
     {
         var name = request.Name.Trim();
         var slug = request.Slug.TrimToNull()
@@ -22,6 +22,7 @@ public sealed class CreateEventCategoryCommandHandler(IAppDbContext ctx)
 
         var category = new EventCategoryEntity
         {
+            PublicId = Guid.NewGuid(),
             Name = name,
             Slug = slug,
             IconName = request.IconName.TrimToNull(),
@@ -31,6 +32,6 @@ public sealed class CreateEventCategoryCommandHandler(IAppDbContext ctx)
         ctx.EventCategories.Add(category);
         await ctx.SaveChangesAsync(ct);
 
-        return category.Id;
+        return category.PublicId;
     }
 }

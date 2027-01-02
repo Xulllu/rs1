@@ -18,8 +18,17 @@ public sealed class ListVenuesQueryHandler(IAppDbContext ctx)
                 x.City!.Name.Contains(search));
         }
 
-        if (request.CityId.HasValue)
-            q = q.Where(x => x.CityId == request.CityId.Value);
+        if (request.CityPublicId.HasValue)
+        {
+            var city = await ctx.Cities
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.PublicId == request.CityPublicId.Value, ct);
+
+            if (city is null)
+                throw new MarketNotFoundException($"City (PublicId={request.CityPublicId.Value}) was not found.");
+
+            q = q.Where(x => x.CityId == city.Id);
+        }
 
         var countryCode = request.CountryCode.TrimToNull()?.ToUpperInvariant();
         if (countryCode is not null)

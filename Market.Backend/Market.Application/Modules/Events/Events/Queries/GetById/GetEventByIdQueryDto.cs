@@ -16,6 +16,8 @@ public sealed class GetEventByIdQueryDto
     public string? OnlineMeetingUrl { get; init; }
     public required EventStatusType Status { get; init; }
     public required bool IsFeatured { get; init; }
+    public required decimal AverageRating { get; init; }
+    public required int ReviewCount { get; init; }
 
     public required int OrganizerId { get; init; }
     public required string OrganizerName { get; init; }

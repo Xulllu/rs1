@@ -19,7 +19,6 @@ public class BannerUploadIntegrationTests
     }
 
     private sealed record CreatePublicIdResponse(Guid PublicId);
-    private sealed record CreateIdResponse(int Id);
 
     private async Task<Guid> CreateEventAsync(HttpClient admin, string uniqueSuffix)
     {
@@ -29,7 +28,7 @@ public class BannerUploadIntegrationTests
             CountryCode = "BA"
         });
         Assert.Equal(HttpStatusCode.Created, cityResp.StatusCode);
-        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         var categoryResp = await admin.PostAsJsonAsync("/EventCategories", new CreateEventCategoryCommand
         {
@@ -37,11 +36,11 @@ public class BannerUploadIntegrationTests
             IsEnabled = true
         });
         Assert.Equal(HttpStatusCode.Created, categoryResp.StatusCode);
-        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         var eventResp = await admin.PostAsJsonAsync("/Events", new CreateEventCommand
         {
-            CategoryId = categoryId,
+            CategoryPublicId = categoryId,
             VenuePublicId = null,
             Title = $"Banner Event {uniqueSuffix}",
             Description = "Event for banner upload",

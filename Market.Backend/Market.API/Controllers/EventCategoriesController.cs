@@ -18,33 +18,33 @@ public class EventCategoriesController(ISender sender) : ControllerBase
         return await sender.Send(query, ct);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{publicId:guid}")]
     [AllowAnonymous]
-    public async Task<GetEventCategoryByIdQueryDto> GetById(int id, CancellationToken ct)
+    public async Task<GetEventCategoryByIdQueryDto> GetById(Guid publicId, CancellationToken ct)
     {
-        return await sender.Send(new GetEventCategoryByIdQuery { Id = id }, ct);
+        return await sender.Send(new GetEventCategoryByIdQuery { PublicId = publicId }, ct);
     }
 
     [HttpPost]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task<ActionResult<int>> Create(CreateEventCategoryCommand command, CancellationToken ct)
+    public async Task<ActionResult<Guid>> Create(CreateEventCategoryCommand command, CancellationToken ct)
     {
-        int id = await sender.Send(command, ct);
-        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+        Guid publicId = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(GetById), new { publicId }, new { publicId });
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut("{publicId:guid}")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task Update(int id, UpdateEventCategoryCommand command, CancellationToken ct)
+    public async Task Update(Guid publicId, UpdateEventCategoryCommand command, CancellationToken ct)
     {
-        command.Id = id;
+        command.PublicId = publicId;
         await sender.Send(command, ct);
     }
 
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{publicId:guid}")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task Delete(int id, CancellationToken ct)
+    public async Task Delete(Guid publicId, CancellationToken ct)
     {
-        await sender.Send(new DeleteEventCategoryCommand { Id = id }, ct);
+        await sender.Send(new DeleteEventCategoryCommand { PublicId = publicId }, ct);
     }
 }

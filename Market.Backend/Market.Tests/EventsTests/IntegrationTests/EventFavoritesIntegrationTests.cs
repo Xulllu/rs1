@@ -17,9 +17,8 @@ public class EventFavoritesIntegrationTests
     }
 
     private sealed record CreatePublicIdResponse(Guid PublicId);
-    private sealed record CreateIdResponse(int Id);
 
-    private async Task<int> CreateEventCategoryAsync(HttpClient admin, string name)
+    private async Task<Guid> CreateEventCategoryAsync(HttpClient admin, string name)
     {
         var resp = await admin.PostAsJsonAsync("/EventCategories", new CreateEventCategoryCommand
         {
@@ -27,7 +26,7 @@ public class EventFavoritesIntegrationTests
             IsEnabled = true
         });
         Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
-        return (await resp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        return (await resp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
     }
 
     [Fact]
@@ -49,7 +48,7 @@ public class EventFavoritesIntegrationTests
         var categoryId = await CreateEventCategoryAsync(admin, $"FavCategory-{uniqueSuffix}");
         var createResponse = await admin.PostAsJsonAsync("/Events", new CreateEventCommand
         {
-            CategoryId = categoryId,
+            CategoryPublicId = categoryId,
             Title = $"Favorite Test Event {uniqueSuffix}",
             Description = "Test",
             StartUtc = DateTime.UtcNow.AddDays(7),

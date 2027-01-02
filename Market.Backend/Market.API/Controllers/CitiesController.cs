@@ -26,33 +26,33 @@ public class CitiesController(ISender sender) : ControllerBase
         return await sender.Send(query, ct);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{publicId:guid}")]
     [AllowAnonymous]
-    public async Task<GetCityByIdQueryDto> GetById(int id, CancellationToken ct)
+    public async Task<GetCityByIdQueryDto> GetById(Guid publicId, CancellationToken ct)
     {
-        return await sender.Send(new GetCityByIdQuery { Id = id }, ct);
+        return await sender.Send(new GetCityByIdQuery { PublicId = publicId }, ct);
     }
 
     [HttpPost]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task<ActionResult<int>> Create(CreateCityCommand command, CancellationToken ct)
+    public async Task<ActionResult<Guid>> Create(CreateCityCommand command, CancellationToken ct)
     {
-        int id = await sender.Send(command, ct);
-        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+        Guid publicId = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(GetById), new { publicId }, new { publicId });
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut("{publicId:guid}")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task Update(int id, UpdateCityCommand command, CancellationToken ct)
+    public async Task Update(Guid publicId, UpdateCityCommand command, CancellationToken ct)
     {
-        command.Id = id;
+        command.PublicId = publicId;
         await sender.Send(command, ct);
     }
 
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{publicId:guid}")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task Delete(int id, CancellationToken ct)
+    public async Task Delete(Guid publicId, CancellationToken ct)
     {
-        await sender.Send(new DeleteCityCommand { Id = id }, ct);
+        await sender.Send(new DeleteCityCommand { PublicId = publicId }, ct);
     }
 }

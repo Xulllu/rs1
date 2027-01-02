@@ -9,6 +9,10 @@ public sealed class CityConfiguration : IEntityTypeConfiguration<CityEntity>
     {
         builder.ToTable("Cities");
 
+        builder.Property(x => x.PublicId)
+            .HasDefaultValueSql("NEWID()")
+            .ValueGeneratedOnAdd();
+
         builder.Property(x => x.Name)
             .IsRequired()
             .HasMaxLength(CityEntity.Constraints.NameMaxLength);

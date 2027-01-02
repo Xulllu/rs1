@@ -3,9 +3,9 @@
 namespace Market.Application.Modules.Events.Tags.Commands.Create;
 
 public sealed class CreateTagCommandHandler(IAppDbContext ctx)
-    : IRequestHandler<CreateTagCommand, int>
+    : IRequestHandler<CreateTagCommand, Guid>
 {
-    public async Task<int> Handle(CreateTagCommand request, CancellationToken ct)
+    public async Task<Guid> Handle(CreateTagCommand request, CancellationToken ct)
     {
         var name = request.Name.Trim();
         var slug = request.Slug.TrimToNull()
@@ -20,6 +20,7 @@ public sealed class CreateTagCommandHandler(IAppDbContext ctx)
 
         var tag = new TagEntity
         {
+            PublicId = Guid.NewGuid(),
             Name = name,
             Slug = slug
         };
@@ -27,6 +28,6 @@ public sealed class CreateTagCommandHandler(IAppDbContext ctx)
         ctx.Tags.Add(tag);
         await ctx.SaveChangesAsync(ct);
 
-        return tag.Id;
+        return tag.PublicId;
     }
 }

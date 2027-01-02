@@ -6,8 +6,8 @@ public sealed class UpdateEventCommandValidator : AbstractValidator<UpdateEventC
 {
     public UpdateEventCommandValidator()
     {
-        RuleFor(x => x.CategoryId)
-            .GreaterThan(0);
+        RuleFor(x => x.CategoryPublicId)
+            .NotEqual(Guid.Empty);
 
         RuleFor(x => x.Title)
             .NotEmpty()

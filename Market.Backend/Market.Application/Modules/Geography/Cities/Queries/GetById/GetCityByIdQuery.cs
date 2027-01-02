@@ -2,5 +2,5 @@
 
 public sealed class GetCityByIdQuery : IRequest<GetCityByIdQueryDto>
 {
-    public required int Id { get; init; }
+    public required Guid PublicId { get; init; }
 }

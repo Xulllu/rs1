@@ -18,7 +18,7 @@ public class EventCategoriesIntegrationTests
         _factory = factory;
     }
 
-    private sealed record CreateIdResponse(int Id);
+    private sealed record CreateIdResponse(Guid PublicId);
 
     [Fact]
     public async Task Post_EventCategories_NonAdmin_ReturnsForbidden()
@@ -41,7 +41,7 @@ public class EventCategoriesIntegrationTests
         var admin = await _factory.GetAuthenticatedClientAsync();
         var anon = _factory.CreateClient();
         var uniqueSuffix = Guid.NewGuid().ToString("N")[..6];
-        var createdIds = new List<int>();
+        var createdIds = new List<Guid>();
 
         try
         {
@@ -53,8 +53,8 @@ public class EventCategoriesIntegrationTests
                 IsEnabled = true
             });
             Assert.Equal(HttpStatusCode.Created, r1.StatusCode);
-            var id1 = (await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id1);
+            var publicId1 = (await r1.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId1);
 
             var r2 = await admin.PostAsJsonAsync("/EventCategories", new CreateEventCategoryCommand
             {
@@ -63,11 +63,11 @@ public class EventCategoriesIntegrationTests
                 IsEnabled = false
             });
             Assert.Equal(HttpStatusCode.Created, r2.StatusCode);
-            var id2 = (await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
-            createdIds.Add(id2);
+            var publicId2 = (await r2.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
+            createdIds.Add(publicId2);
 
             // Anonymous GetById verifies auto-generated slug
-            var fetched = await anon.GetFromJsonAsync<GetEventCategoryByIdQueryDto>($"/EventCategories/{id1}");
+            var fetched = await anon.GetFromJsonAsync<GetEventCategoryByIdQueryDto>($"/EventCategories/{publicId1}");
             Assert.NotNull(fetched);
             Assert.Equal($"dzez-koncerti-{uniqueSuffix}", fetched.Slug);
             Assert.Equal("music_note", fetched.IconName);
@@ -77,11 +77,11 @@ public class EventCategoriesIntegrationTests
                 $"/EventCategories?search={uniqueSuffix}&sortBy=slug&sortDirection=desc");
             Assert.NotNull(list);
             Assert.Equal(2, list.TotalItems);
-            Assert.Equal(id1, list.Items[0].Id);
-            Assert.Equal(id2, list.Items[1].Id);
+            Assert.Equal(publicId1, list.Items[0].PublicId);
+            Assert.Equal(publicId2, list.Items[1].PublicId);
 
             // Update
-            var updateResponse = await admin.PutAsJsonAsync($"/EventCategories/{id1}", new UpdateEventCategoryCommand
+            var updateResponse = await admin.PutAsJsonAsync($"/EventCategories/{publicId1}", new UpdateEventCategoryCommand
             {
                 Name = $"Jazz Updated {uniqueSuffix}",
                 Slug = $"jazz-updated-{uniqueSuffix}",
@@ -90,18 +90,18 @@ public class EventCategoriesIntegrationTests
             });
             Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
 
-            var updated = await anon.GetFromJsonAsync<GetEventCategoryByIdQueryDto>($"/EventCategories/{id1}");
+            var updated = await anon.GetFromJsonAsync<GetEventCategoryByIdQueryDto>($"/EventCategories/{publicId1}");
             Assert.NotNull(updated);
             Assert.Equal($"jazz-updated-{uniqueSuffix}", updated.Slug);
             Assert.Null(updated.IconName);
             Assert.False(updated.IsEnabled);
 
             // Delete & verify 404
-            var deleteResponse = await admin.DeleteAsync($"/EventCategories/{id1}");
+            var deleteResponse = await admin.DeleteAsync($"/EventCategories/{publicId1}");
             Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
-            createdIds.Remove(id1);
+            createdIds.Remove(publicId1);
 
-            var afterDelete = await anon.GetAsync($"/EventCategories/{id1}");
+            var afterDelete = await anon.GetAsync($"/EventCategories/{publicId1}");
             Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
         }
         finally
@@ -123,7 +123,7 @@ public class EventCategoriesIntegrationTests
             Slug = slug
         });
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        var id = (await first.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var publicId = (await first.Content.ReadFromJsonAsync<CreateIdResponse>())!.PublicId;
 
         try
         {
@@ -136,7 +136,7 @@ public class EventCategoriesIntegrationTests
         }
         finally
         {
-            await admin.DeleteAsync($"/EventCategories/{id}");
+            await admin.DeleteAsync($"/EventCategories/{publicId}");
         }
     }
 

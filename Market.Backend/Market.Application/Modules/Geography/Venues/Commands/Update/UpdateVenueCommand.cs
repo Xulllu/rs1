@@ -5,7 +5,7 @@ public sealed class UpdateVenueCommand : IRequest<Unit>
     [JsonIgnore]
     public Guid PublicId { get; set; }
 
-    public required int CityId { get; init; }
+    public required Guid CityPublicId { get; init; }
     public required string Name { get; init; }
     public required string Address { get; init; }
     public required int Capacity { get; init; }

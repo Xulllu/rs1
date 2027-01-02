@@ -41,6 +41,7 @@ public sealed class ListEventCategoriesQueryHandler(IAppDbContext ctx)
         var projected = q.Select(x => new ListEventCategoriesQueryDto
         {
             Id = x.Id,
+            PublicId = x.PublicId,
             Name = x.Name,
             Slug = x.Slug,
             IconName = x.IconName,

@@ -9,10 +9,10 @@ public sealed class CreateVenueCommandHandler(IAppDbContext ctx)
     {
         var city = await ctx.Cities
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == request.CityId, ct);
+            .FirstOrDefaultAsync(c => c.PublicId == request.CityPublicId, ct);
 
         if (city is null)
-            throw new MarketNotFoundException($"City (ID={request.CityId}) was not found.");
+            throw new MarketNotFoundException($"City (PublicId={request.CityPublicId}) was not found.");
 
         if (!city.IsEnabled)
             throw new MarketBusinessRuleException("venue.disabledCity", $"City '{city.Name}' is disabled.");
@@ -20,7 +20,7 @@ public sealed class CreateVenueCommandHandler(IAppDbContext ctx)
         var name = request.Name.Trim();
 
         var duplicate = await ctx.Venues
-            .AnyAsync(v => v.CityId == request.CityId && v.Name == name, ct);
+            .AnyAsync(v => v.CityId == city.Id && v.Name == name, ct);
 
         if (duplicate)
             throw new MarketConflictException($"Venue '{name}' already exists in {city.Name}.");
@@ -28,7 +28,7 @@ public sealed class CreateVenueCommandHandler(IAppDbContext ctx)
         var venue = new VenueEntity
         {
             PublicId = Guid.NewGuid(),
-            CityId = request.CityId,
+            CityId = city.Id,
             Name = name,
             Address = request.Address.Trim(),
             Capacity = request.Capacity,

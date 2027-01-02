@@ -19,6 +19,7 @@ public sealed class ListExchangeRatesQueryHandler(IAppDbContext ctx)
             .Select(x => new ListExchangeRatesQueryDto
             {
                 Id = x.Id,
+                PublicId = x.PublicId,
                 CurrencyCode = x.Currency!.Code,
                 RateToBase = x.RateToBase,
                 ValidFromUtc = x.ValidFromUtc,

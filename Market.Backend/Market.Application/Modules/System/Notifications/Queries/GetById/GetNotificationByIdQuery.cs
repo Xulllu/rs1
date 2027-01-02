@@ -2,5 +2,5 @@
 
 public sealed class GetNotificationByIdQuery : IRequest<GetNotificationByIdQueryDto>
 {
-    public required int Id { get; init; }
+    public required Guid PublicId { get; init; }
 }

@@ -2,7 +2,7 @@
 
 public sealed class GetEventSalesReportQueryDto
 {
-    public required int EventId { get; init; }
+    public required Guid EventPublicId { get; init; }
     public required string EventTitle { get; init; }
     public required string EventSlug { get; init; }
     public required DateTime? FromUtc { get; init; }

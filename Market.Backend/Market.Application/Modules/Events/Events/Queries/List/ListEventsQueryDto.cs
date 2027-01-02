@@ -13,6 +13,8 @@ public sealed class ListEventsQueryDto
     public required bool IsOnline { get; init; }
     public required EventStatusType Status { get; init; }
     public required bool IsFeatured { get; init; }
+    public required decimal AverageRating { get; init; }
+    public required int ReviewCount { get; init; }
 
     public required int CategoryId { get; init; }
     public required string CategoryName { get; init; }

@@ -6,8 +6,8 @@ public sealed class CreateVenueCommandValidator : AbstractValidator<CreateVenueC
 {
     public CreateVenueCommandValidator()
     {
-        RuleFor(x => x.CityId)
-            .GreaterThan(0);
+        RuleFor(x => x.CityPublicId)
+            .NotEqual(Guid.Empty);
 
         RuleFor(x => x.Name)
             .NotEmpty()

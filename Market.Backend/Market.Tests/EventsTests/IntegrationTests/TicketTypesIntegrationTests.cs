@@ -23,7 +23,6 @@ public class TicketTypesIntegrationTests
     }
 
     private sealed record CreatePublicIdResponse(Guid PublicId);
-    private sealed record CreateIdResponse(int Id);
 
     private async Task<Guid> CreateEventAsync(HttpClient admin, string uniqueSuffix)
     {
@@ -33,7 +32,7 @@ public class TicketTypesIntegrationTests
             CountryCode = "BA"
         });
         Assert.Equal(HttpStatusCode.Created, cityResp.StatusCode);
-        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         var categoryResp = await admin.PostAsJsonAsync("/EventCategories", new CreateEventCategoryCommand
         {
@@ -41,11 +40,11 @@ public class TicketTypesIntegrationTests
             IsEnabled = true
         });
         Assert.Equal(HttpStatusCode.Created, categoryResp.StatusCode);
-        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         var eventResp = await admin.PostAsJsonAsync("/Events", new CreateEventCommand
         {
-            CategoryId = categoryId,
+            CategoryPublicId = categoryId,
             VenuePublicId = null,
             Title = $"Ticket Event {uniqueSuffix}",
             Description = "Event for ticket types",
@@ -60,7 +59,7 @@ public class TicketTypesIntegrationTests
         return (await eventResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
     }
 
-    private async Task<int> CreateCityAsync(HttpClient admin, string name, bool isEnabled = true)
+    private async Task<Guid> CreateCityAsync(HttpClient admin, string name, bool isEnabled = true)
     {
         var resp = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
         {
@@ -69,7 +68,7 @@ public class TicketTypesIntegrationTests
             IsEnabled = isEnabled
         });
         Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
-        return (await resp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        return (await resp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
     }
 
     [Fact]

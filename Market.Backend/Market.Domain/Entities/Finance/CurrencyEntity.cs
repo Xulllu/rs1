@@ -8,6 +8,8 @@ namespace Market.Domain.Entities.Finance;
 /// </summary>
 public class CurrencyEntity : BaseEntity
 {
+    public Guid PublicId { get; set; }
+
     /// <summary>
     /// ISO 4217 code in upper case, e.g. "BAM", "EUR".
     /// </summary>

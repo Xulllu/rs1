@@ -54,19 +54,19 @@ public class CurrenciesController(ISender sender) : ControllerBase
     /// </summary>
     [HttpPost("rates")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task<ActionResult<int>> CreateRate(CreateExchangeRateCommand command, CancellationToken ct)
+    public async Task<ActionResult<Guid>> CreateRate(CreateExchangeRateCommand command, CancellationToken ct)
     {
-        int id = await sender.Send(command, ct);
+        Guid publicId = await sender.Send(command, ct);
 
         // There is no "get rate by id" endpoint, so the response has no Location header.
-        return StatusCode(StatusCodes.Status201Created, new { id });
+        return StatusCode(StatusCodes.Status201Created, new { publicId });
     }
 
-    [HttpDelete("rates/{id:int}")]
+    [HttpDelete("rates/{publicId:guid}")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task DeleteRate(int id, CancellationToken ct)
+    public async Task DeleteRate(Guid publicId, CancellationToken ct)
     {
-        await sender.Send(new DeleteExchangeRateCommand { Id = id }, ct);
+        await sender.Send(new DeleteExchangeRateCommand { PublicId = publicId }, ct);
         // no return -> 204 No Content
     }
 

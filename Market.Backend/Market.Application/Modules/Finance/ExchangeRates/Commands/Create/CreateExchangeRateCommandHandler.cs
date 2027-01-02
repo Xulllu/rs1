@@ -3,14 +3,14 @@ using Market.Domain.Entities.Finance;
 namespace Market.Application.Modules.Finance.ExchangeRates.Commands.Create;
 
 public sealed class CreateExchangeRateCommandHandler(IAppDbContext ctx)
-    : IRequestHandler<CreateExchangeRateCommand, int>
+    : IRequestHandler<CreateExchangeRateCommand, Guid>
 {
     /// <summary>
     /// Value of <see cref="ExchangeRateEntity.Source"/> for rates entered by the administrator.
     /// </summary>
     private const string ManualSource = "Ručni unos";
 
-    public async Task<int> Handle(CreateExchangeRateCommand request, CancellationToken ct)
+    public async Task<Guid> Handle(CreateExchangeRateCommand request, CancellationToken ct)
     {
         // Code format and rate > 0 are checked by CreateExchangeRateCommandValidator.
         // Rules that need the database are checked here (see ValidationBehavior):
@@ -37,6 +37,7 @@ public sealed class CreateExchangeRateCommandHandler(IAppDbContext ctx)
 
         var rate = new ExchangeRateEntity
         {
+            PublicId = Guid.NewGuid(),
             CurrencyId = currency.Id,
             RateToBase = request.RateToBase,
             ValidFromUtc = validFromUtc,
@@ -46,6 +47,6 @@ public sealed class CreateExchangeRateCommandHandler(IAppDbContext ctx)
         ctx.ExchangeRates.Add(rate);
         await ctx.SaveChangesAsync(ct);
 
-        return rate.Id;
+        return rate.PublicId;
     }
 }

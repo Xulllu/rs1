@@ -15,10 +15,10 @@ public sealed class GetEventSalesReportQueryHandler(IAppDbContext ctx, IAppCurre
 
         var eventEntity = await ctx.Events
             .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.Id == request.EventId, ct);
+            .FirstOrDefaultAsync(x => x.PublicId == request.EventPublicId, ct);
 
         if (eventEntity is null)
-            throw new MarketNotFoundException($"Event (ID={request.EventId}) was not found.");
+            throw new MarketNotFoundException($"Event (PublicId={request.EventPublicId}) was not found.");
 
         IQueryable<OrderEntity> q = ctx.Orders
             .AsNoTracking()
@@ -27,7 +27,7 @@ public sealed class GetEventSalesReportQueryHandler(IAppDbContext ctx, IAppCurre
             .ThenInclude(x => x.TicketType)
             .Include(x => x.Items)
             .ThenInclude(x => x.Tickets)
-            .Where(x => x.Items.Any(i => i.TicketType!.EventId == request.EventId));
+            .Where(x => x.Items.Any(i => i.TicketType!.EventId == eventEntity.Id));
 
         if (request.FromUtc is not null)
             q = q.Where(x => x.CreatedAtUtc >= request.FromUtc.Value);
@@ -38,7 +38,7 @@ public sealed class GetEventSalesReportQueryHandler(IAppDbContext ctx, IAppCurre
         var orders = await q.ToListAsync(ct);
 
         var ticketTypeStats = orders
-            .SelectMany(o => o.Items.Where(i => i.TicketType!.EventId == request.EventId))
+            .SelectMany(o => o.Items.Where(i => i.TicketType!.EventId == eventEntity.Id))
             .GroupBy(i => i.TicketType!.Name)
             .Select(g => new SalesReportTicketTypeDto
             {
@@ -60,7 +60,7 @@ public sealed class GetEventSalesReportQueryHandler(IAppDbContext ctx, IAppCurre
 
         var dto = new GetEventSalesReportQueryDto
         {
-            EventId = eventEntity.Id,
+            EventPublicId = eventEntity.PublicId,
             EventTitle = eventEntity.Title,
             EventSlug = eventEntity.Slug,
             FromUtc = request.FromUtc,
