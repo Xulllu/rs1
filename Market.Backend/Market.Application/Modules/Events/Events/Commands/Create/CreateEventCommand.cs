@@ -4,7 +4,7 @@ namespace Market.Application.Modules.Events.Events.Commands.Create;
 
 public sealed class CreateEventCommand : IRequest<Guid>
 {
-    public required int CategoryId { get; init; }
+    public required Guid CategoryPublicId { get; init; }
     public Guid? VenuePublicId { get; init; }
     public required string Title { get; init; }
     public string? Slug { get; init; }

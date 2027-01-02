@@ -24,6 +24,8 @@ public sealed class GetEventByIdQueryHandler(IAppDbContext ctx, IAppCurrentUser 
                 OnlineMeetingUrl = x.OnlineMeetingUrl,
                 Status = x.Status,
                 IsFeatured = x.IsFeatured,
+                AverageRating = x.AverageRating,
+                ReviewCount = x.ReviewCount,
                 OrganizerId = x.OrganizerId,
                 OrganizerName = x.Organizer!.Firstname + " " + x.Organizer.Lastname,
                 CategoryId = x.CategoryId,

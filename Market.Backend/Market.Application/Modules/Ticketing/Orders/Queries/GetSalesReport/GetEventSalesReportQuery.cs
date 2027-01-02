@@ -2,7 +2,7 @@
 
 public sealed class GetEventSalesReportQuery : IRequest<EventSalesReportResult>
 {
-    public required int EventId { get; init; }
+    public required Guid EventPublicId { get; init; }
     public DateTime? FromUtc { get; init; }
     public DateTime? ToUtc { get; init; }
 }

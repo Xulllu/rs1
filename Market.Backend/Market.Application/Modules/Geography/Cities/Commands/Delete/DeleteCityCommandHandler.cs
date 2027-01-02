@@ -6,13 +6,13 @@ public sealed class DeleteCityCommandHandler(IAppDbContext ctx)
     public async Task<Unit> Handle(DeleteCityCommand request, CancellationToken ct)
     {
         var city = await ctx.Cities
-            .FirstOrDefaultAsync(x => x.Id == request.Id, ct);
+            .FirstOrDefaultAsync(x => x.PublicId == request.PublicId, ct);
 
         if (city is null)
-            throw new MarketNotFoundException($"City (ID={request.Id}) was not found.");
+            throw new MarketNotFoundException($"City (PublicId={request.PublicId}) was not found.");
 
         var hasVenues = await ctx.Venues
-            .AnyAsync(v => v.CityId == request.Id, ct);
+            .AnyAsync(v => v.CityId == city.Id, ct);
 
         if (hasVenues)
             throw new MarketConflictException("Cannot delete a city that has venues assigned.");

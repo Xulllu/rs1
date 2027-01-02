@@ -20,26 +20,26 @@ public class NotificationsController(ISender sender) : ControllerBase
         return await sender.Send(query, ct);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{publicId:guid}")]
     [Authorize]
-    public async Task<GetNotificationByIdQueryDto> GetById(int id, CancellationToken ct)
+    public async Task<GetNotificationByIdQueryDto> GetById(Guid publicId, CancellationToken ct)
     {
-        return await sender.Send(new GetNotificationByIdQuery { Id = id }, ct);
+        return await sender.Send(new GetNotificationByIdQuery { PublicId = publicId }, ct);
     }
 
     [HttpPost]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task<ActionResult<int>> Create(CreateNotificationCommand command, CancellationToken ct)
+    public async Task<ActionResult<Guid>> Create(CreateNotificationCommand command, CancellationToken ct)
     {
-        int id = await sender.Send(command, ct);
-        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+        Guid publicId = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(GetById), new { publicId }, new { publicId });
     }
 
-    [HttpPost("{id:int}/read")]
+    [HttpPost("{publicId:guid}/read")]
     [Authorize]
-    public async Task MarkRead(int id, CancellationToken ct)
+    public async Task MarkRead(Guid publicId, CancellationToken ct)
     {
-        await sender.Send(new MarkNotificationReadCommand { Id = id }, ct);
+        await sender.Send(new MarkNotificationReadCommand { PublicId = publicId }, ct);
     }
 
     [HttpPost("read-all")]
@@ -50,10 +50,10 @@ public class NotificationsController(ISender sender) : ControllerBase
         return Ok(count);
     }
 
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{publicId:guid}")]
     [Authorize]
-    public async Task Delete(int id, CancellationToken ct)
+    public async Task Delete(Guid publicId, CancellationToken ct)
     {
-        await sender.Send(new DeleteNotificationCommand { Id = id }, ct);
+        await sender.Send(new DeleteNotificationCommand { PublicId = publicId }, ct);
     }
 }

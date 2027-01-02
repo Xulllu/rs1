@@ -7,6 +7,7 @@ namespace Market.Domain.Entities.System;
 
 public sealed class NotificationEntity : BaseEntity
 {
+    public Guid PublicId { get; set; }
     public int UserId { get; set; }
     public MarketUserEntity? User { get; set; }
 

@@ -6,8 +6,8 @@ public sealed class CreateEventCommandValidator : AbstractValidator<CreateEventC
 {
     public CreateEventCommandValidator()
     {
-        RuleFor(x => x.CategoryId)
-            .GreaterThan(0);
+        RuleFor(x => x.CategoryPublicId)
+            .NotEqual(Guid.Empty);
 
         RuleFor(x => x.Title)
             .NotEmpty()

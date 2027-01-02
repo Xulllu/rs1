@@ -7,6 +7,7 @@ namespace Market.Domain.Entities.Geography
 {
     public sealed class CityEntity : BaseEntity
     {
+        public Guid PublicId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string CountryCode { get; set; } = "BA";
         public bool IsEnabled { get; set; } = true;

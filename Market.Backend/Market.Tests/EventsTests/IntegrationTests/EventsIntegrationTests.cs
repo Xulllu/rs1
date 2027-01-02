@@ -22,7 +22,7 @@ public class EventsIntegrationTests
 
     private sealed record CreatePublicIdResponse(Guid PublicId);
 
-    private async Task<int> CreateCityAsync(HttpClient admin, string name, bool isEnabled = true)
+    private async Task<Guid> CreateCityAsync(HttpClient admin, string name, bool isEnabled = true)
     {
         var resp = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
         {
@@ -31,10 +31,10 @@ public class EventsIntegrationTests
             IsEnabled = isEnabled
         });
         Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
-        return (await resp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        return (await resp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
     }
 
-    private async Task<int> CreateEventCategoryAsync(HttpClient admin, string name)
+    private async Task<Guid> CreateEventCategoryAsync(HttpClient admin, string name)
     {
         var resp = await admin.PostAsJsonAsync("/EventCategories", new CreateEventCategoryCommand
         {
@@ -42,10 +42,8 @@ public class EventsIntegrationTests
             IsEnabled = true
         });
         Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
-        return (await resp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        return (await resp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
     }
-
-    private sealed record CreateIdResponse(int Id);
 
     [Fact]
     public async Task Post_Events_NonAdmin_ReturnsForbidden()
@@ -60,7 +58,7 @@ public class EventsIntegrationTests
 
         var response = await client.PostAsJsonAsync("/Events", new CreateEventCommand
         {
-            CategoryId = categoryId,
+            CategoryPublicId = categoryId,
             Title = $"Test Event {Guid.NewGuid():N}",
             Description = "Test description",
             StartUtc = DateTime.UtcNow.AddDays(1),
@@ -87,7 +85,7 @@ public class EventsIntegrationTests
 
             var r1 = await admin.PostAsJsonAsync("/Events", new CreateEventCommand
             {
-                CategoryId = categoryId,
+                CategoryPublicId = categoryId,
                 VenuePublicId = null,
                 Title = $"Concert {uniqueSuffix}",
                 Description = "A great concert",
@@ -117,7 +115,7 @@ public class EventsIntegrationTests
             // Update event
             var updateResp = await admin.PutAsJsonAsync($"/Events/{id1}", new UpdateEventCommand
             {
-                CategoryId = categoryId,
+                CategoryPublicId = categoryId,
                 VenuePublicId = null,
                 Title = $"Concert Updated {uniqueSuffix}",
                 Description = "Updated description",

@@ -11,6 +11,10 @@ public sealed class VenueConfiguration : IEntityTypeConfiguration<VenueEntity>
     {
         builder.ToTable("Venues");
 
+        builder.Property(x => x.PublicId)
+            .HasDefaultValueSql("NEWID()")
+            .ValueGeneratedOnAdd();
+
         builder.HasIndex(x => x.PublicId).IsUnique();
 
         builder.Property(x => x.Name)

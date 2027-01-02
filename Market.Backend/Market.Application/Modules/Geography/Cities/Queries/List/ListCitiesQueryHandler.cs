@@ -46,7 +46,7 @@ public sealed class ListCitiesQueryHandler(IAppDbContext ctx)
 
         var projected = q.Select(x => new ListCitiesQueryDto
         {
-            Id = x.Id,
+            PublicId = x.PublicId,
             Name = x.Name,
             CountryCode = x.CountryCode,
             IsEnabled = x.IsEnabled

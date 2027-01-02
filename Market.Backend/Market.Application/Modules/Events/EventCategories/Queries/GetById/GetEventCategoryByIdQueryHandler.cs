@@ -7,10 +7,11 @@ public sealed class GetEventCategoryByIdQueryHandler(IAppDbContext ctx)
     {
         var dto = await ctx.EventCategories
             .AsNoTracking()
-            .Where(x => x.Id == request.Id)
+            .Where(x => x.PublicId == request.PublicId)
             .Select(x => new GetEventCategoryByIdQueryDto
             {
                 Id = x.Id,
+                PublicId = x.PublicId,
                 Name = x.Name,
                 Slug = x.Slug,
                 IconName = x.IconName,
@@ -19,7 +20,7 @@ public sealed class GetEventCategoryByIdQueryHandler(IAppDbContext ctx)
             .FirstOrDefaultAsync(ct);
 
         if (dto is null)
-            throw new MarketNotFoundException($"Event category (ID={request.Id}) was not found.");
+            throw new MarketNotFoundException($"Event category (PublicId={request.PublicId}) was not found.");
 
         return dto;
     }

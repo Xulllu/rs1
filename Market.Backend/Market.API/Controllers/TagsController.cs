@@ -18,33 +18,33 @@ public class TagsController(ISender sender) : ControllerBase
         return await sender.Send(query, ct);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("{publicId:guid}")]
     [AllowAnonymous]
-    public async Task<GetTagByIdQueryDto> GetById(int id, CancellationToken ct)
+    public async Task<GetTagByIdQueryDto> GetById(Guid publicId, CancellationToken ct)
     {
-        return await sender.Send(new GetTagByIdQuery { Id = id }, ct);
+        return await sender.Send(new GetTagByIdQuery { PublicId = publicId }, ct);
     }
 
     [HttpPost]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task<ActionResult<int>> Create(CreateTagCommand command, CancellationToken ct)
+    public async Task<ActionResult<Guid>> Create(CreateTagCommand command, CancellationToken ct)
     {
-        int id = await sender.Send(command, ct);
-        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+        Guid publicId = await sender.Send(command, ct);
+        return CreatedAtAction(nameof(GetById), new { publicId }, new { publicId });
     }
 
-    [HttpPut("{id:int}")]
+    [HttpPut("{publicId:guid}")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task Update(int id, UpdateTagCommand command, CancellationToken ct)
+    public async Task Update(Guid publicId, UpdateTagCommand command, CancellationToken ct)
     {
-        command.Id = id;
+        command.PublicId = publicId;
         await sender.Send(command, ct);
     }
 
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{publicId:guid}")]
     [Authorize(Policy = PolicyNames.Admin)]
-    public async Task Delete(int id, CancellationToken ct)
+    public async Task Delete(Guid publicId, CancellationToken ct)
     {
-        await sender.Send(new DeleteTagCommand { Id = id }, ct);
+        await sender.Send(new DeleteTagCommand { PublicId = publicId }, ct);
     }
 }

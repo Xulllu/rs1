@@ -13,23 +13,23 @@ public sealed class UpdateVenueCommandHandler(IAppDbContext ctx)
 
         var city = await ctx.Cities
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == request.CityId, ct);
+            .FirstOrDefaultAsync(c => c.PublicId == request.CityPublicId, ct);
 
         if (city is null)
-            throw new MarketNotFoundException($"City (ID={request.CityId}) was not found.");
+            throw new MarketNotFoundException($"City (PublicId={request.CityPublicId}) was not found.");
 
-        if (!city.IsEnabled && venue.CityId != request.CityId)
+        if (!city.IsEnabled && venue.CityId != city.Id)
             throw new MarketBusinessRuleException("venue.disabledCity", $"City '{city.Name}' is disabled.");
 
         var name = request.Name.Trim();
 
         var duplicate = await ctx.Venues
-            .AnyAsync(v => v.Id != venue.Id && v.CityId == request.CityId && v.Name == name, ct);
+            .AnyAsync(v => v.Id != venue.Id && v.CityId == city.Id && v.Name == name, ct);
 
         if (duplicate)
             throw new MarketConflictException($"Venue '{name}' already exists in {city.Name}.");
 
-        venue.CityId = request.CityId;
+        venue.CityId = city.Id;
         venue.Name = name;
         venue.Address = request.Address.Trim();
         venue.Capacity = request.Capacity;

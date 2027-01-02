@@ -3,7 +3,7 @@
 public sealed class ListVenuesQuery : BasePagedQuery<ListVenuesQueryDto>
 {
     public string? Search { get; init; }
-    public int? CityId { get; init; }
+    public Guid? CityPublicId { get; init; }
     public string? CountryCode { get; init; }
     public int? MinCapacity { get; init; }
     public int? MaxCapacity { get; init; }

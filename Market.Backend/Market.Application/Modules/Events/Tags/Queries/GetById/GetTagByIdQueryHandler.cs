@@ -7,17 +7,18 @@ public sealed class GetTagByIdQueryHandler(IAppDbContext ctx)
     {
         var dto = await ctx.Tags
             .AsNoTracking()
-            .Where(x => x.Id == request.Id)
+            .Where(x => x.PublicId == request.PublicId)
             .Select(x => new GetTagByIdQueryDto
             {
                 Id = x.Id,
+                PublicId = x.PublicId,
                 Name = x.Name,
                 Slug = x.Slug
             })
             .FirstOrDefaultAsync(ct);
 
         if (dto is null)
-            throw new MarketNotFoundException($"Tag (ID={request.Id}) was not found.");
+            throw new MarketNotFoundException($"Tag (PublicId={request.PublicId}) was not found.");
 
         return dto;
     }

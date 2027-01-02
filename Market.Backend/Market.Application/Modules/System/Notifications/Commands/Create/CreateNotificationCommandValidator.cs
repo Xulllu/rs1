@@ -9,6 +9,10 @@ public sealed class CreateNotificationCommandValidator : AbstractValidator<Creat
         RuleFor(x => x.UserId)
             .GreaterThan(0);
 
+        RuleFor(x => x.RelatedEventPublicId)
+            .NotEmpty().When(x => x.RelatedEventPublicId.HasValue)
+            .WithMessage("RelatedEventPublicId must be a valid GUID when provided.");
+
         RuleFor(x => x.Title)
             .NotEmpty()
             .MaximumLength(NotificationEntity.Constraints.TitleMaxLength);

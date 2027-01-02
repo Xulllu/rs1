@@ -19,10 +19,9 @@ public class EventSalesReportIntegrationTests
         _factory = factory;
     }
 
-    private sealed record CreateIdResponse(int Id);
     private sealed record CreatePublicIdResponse(Guid PublicId);
 
-    private async Task<int> CreatePublishedEventAsync(HttpClient admin, string uniqueSuffix)
+    private async Task<Guid> CreatePublishedEventAsync(HttpClient admin, string uniqueSuffix)
     {
         // City
         var cityResp = await admin.PostAsJsonAsync("/Cities", new CreateCityCommand
@@ -31,7 +30,7 @@ public class EventSalesReportIntegrationTests
             CountryCode = "BA"
         });
         Assert.Equal(HttpStatusCode.Created, cityResp.StatusCode);
-        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         // Category
         var categoryResp = await admin.PostAsJsonAsync("/EventCategories", new CreateEventCategoryCommand
@@ -40,12 +39,12 @@ public class EventSalesReportIntegrationTests
             IsEnabled = true
         });
         Assert.Equal(HttpStatusCode.Created, categoryResp.StatusCode);
-        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         // Event
         var eventResp = await admin.PostAsJsonAsync("/Events", new CreateEventCommand
         {
-            CategoryId = categoryId,
+            CategoryPublicId = categoryId,
             VenuePublicId = null,
             Title = $"Sales Event {uniqueSuffix}",
             Description = "Event for sales report tests",
@@ -59,9 +58,7 @@ public class EventSalesReportIntegrationTests
         Assert.Equal(HttpStatusCode.Created, eventResp.StatusCode);
         var eventPublicId = (await eventResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
-        // Fetch event by publicId to get the database int Id
-        var fetched = await admin.GetFromJsonAsync<GetEventByIdQueryDto>($"/Events/{eventPublicId}");
-        return fetched!.Id;
+        return eventPublicId;
     }
 
     [Fact]
@@ -71,13 +68,13 @@ public class EventSalesReportIntegrationTests
             CustomWebApplicationFactory<Program>.AdminEmail,
             CustomWebApplicationFactory<Program>.AdminPassword);
         var uniqueSuffix = Guid.NewGuid().ToString("N")[..6];
-        var eventId = await CreatePublishedEventAsync(admin, uniqueSuffix);
+        var eventPublicId = await CreatePublishedEventAsync(admin, uniqueSuffix);
 
         var employee = await _factory.GetAuthenticatedClientAsync(
             CustomWebApplicationFactory<Program>.EmployeeEmail,
             CustomWebApplicationFactory<Program>.EmployeePassword);
 
-        var response = await employee.GetAsync($"/Orders/{eventId}/sales-report");
+        var response = await employee.GetAsync($"/Orders/{eventPublicId}/sales-report");
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
@@ -88,9 +85,9 @@ public class EventSalesReportIntegrationTests
             CustomWebApplicationFactory<Program>.AdminEmail,
             CustomWebApplicationFactory<Program>.AdminPassword);
         var uniqueSuffix = Guid.NewGuid().ToString("N")[..6];
-        var eventId = await CreatePublishedEventAsync(admin, uniqueSuffix);
+        var eventPublicId = await CreatePublishedEventAsync(admin, uniqueSuffix);
 
-        var response = await admin.GetAsync($"/Orders/{eventId}/sales-report?fromUtc=2026-01-01&toUtc=2026-12-31");
+        var response = await admin.GetAsync($"/Orders/{eventPublicId}/sales-report?fromUtc=2026-01-01&toUtc=2026-12-31");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("application/pdf", response.Content.Headers.ContentType?.MediaType);
     }
@@ -102,7 +99,7 @@ public class EventSalesReportIntegrationTests
             CustomWebApplicationFactory<Program>.AdminEmail,
             CustomWebApplicationFactory<Program>.AdminPassword);
 
-        var response = await admin.GetAsync("/Orders/99999/sales-report");
+        var response = await admin.GetAsync("/Orders/00000000-0000-0000-0000-000000000000/sales-report");
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

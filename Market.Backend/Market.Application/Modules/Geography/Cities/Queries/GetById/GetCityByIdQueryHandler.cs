@@ -7,10 +7,11 @@ public sealed class GetCityByIdQueryHandler(IAppDbContext ctx)
     {
         var dto = await ctx.Cities
             .AsNoTracking()
-            .Where(x => x.Id == request.Id)
+            .Where(x => x.PublicId == request.PublicId)
             .Select(x => new GetCityByIdQueryDto
             {
                 Id = x.Id,
+                PublicId = x.PublicId,
                 Name = x.Name,
                 CountryCode = x.CountryCode,
                 IsEnabled = x.IsEnabled
@@ -18,7 +19,7 @@ public sealed class GetCityByIdQueryHandler(IAppDbContext ctx)
             .FirstOrDefaultAsync(ct);
 
         if (dto is null)
-            throw new MarketNotFoundException($"City (ID={request.Id}) was not found.");
+            throw new MarketNotFoundException($"City (PublicId={request.PublicId}) was not found.");
 
         return dto;
     }

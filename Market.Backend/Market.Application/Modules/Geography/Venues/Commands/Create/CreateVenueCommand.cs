@@ -2,7 +2,7 @@
 
 public sealed class CreateVenueCommand : IRequest<Guid>
 {
-    public required int CityId { get; init; }
+    public required Guid CityPublicId { get; init; }
     public required string Name { get; init; }
     public required string Address { get; init; }
     public required int Capacity { get; init; }

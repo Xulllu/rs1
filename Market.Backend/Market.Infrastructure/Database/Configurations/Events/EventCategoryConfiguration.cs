@@ -9,6 +9,10 @@ public sealed class EventCategoryConfiguration : IEntityTypeConfiguration<EventC
     {
         builder.ToTable("EventCategories");
 
+        builder.Property(x => x.PublicId)
+            .HasDefaultValueSql("NEWID()")
+            .ValueGeneratedOnAdd();
+
         builder.Property(x => x.Name)
             .IsRequired()
             .HasMaxLength(EventCategoryEntity.Constraints.NameMaxLength);

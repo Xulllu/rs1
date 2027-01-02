@@ -10,6 +10,11 @@ public sealed class CurrencyConfiguration : IEntityTypeConfiguration<CurrencyEnt
             .ToTable("Currencies");
 
         builder
+            .Property(x => x.PublicId)
+            .HasDefaultValueSql("NEWID()")
+            .ValueGeneratedOnAdd();
+
+        builder
             .Property(x => x.Code)
             .IsRequired()
             .HasMaxLength(CurrencyEntity.Constraints.CodeLength)

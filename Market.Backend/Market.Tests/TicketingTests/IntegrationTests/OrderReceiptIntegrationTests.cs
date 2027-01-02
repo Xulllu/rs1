@@ -22,7 +22,6 @@ public class OrderReceiptIntegrationTests
         _factory = factory;
     }
 
-    private sealed record CreateIdResponse(int Id);
     private sealed record CreatePublicIdResponse(Guid PublicId);
 
     private async Task<Guid> CreatePublishedEventWithTicketTypeAsync(HttpClient admin, string uniqueSuffix, decimal priceInBam = 20m, int totalQuantity = 5)
@@ -34,7 +33,7 @@ public class OrderReceiptIntegrationTests
             CountryCode = "BA"
         });
         Assert.Equal(HttpStatusCode.Created, cityResp.StatusCode);
-        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var cityId = (await cityResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         // Category
         var categoryResp = await admin.PostAsJsonAsync("/EventCategories", new CreateEventCategoryCommand
@@ -43,12 +42,12 @@ public class OrderReceiptIntegrationTests
             IsEnabled = true
         });
         Assert.Equal(HttpStatusCode.Created, categoryResp.StatusCode);
-        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreateIdResponse>())!.Id;
+        var categoryId = (await categoryResp.Content.ReadFromJsonAsync<CreatePublicIdResponse>())!.PublicId;
 
         // Event
         var eventResp = await admin.PostAsJsonAsync("/Events", new CreateEventCommand
         {
-            CategoryId = categoryId,
+            CategoryPublicId = categoryId,
             VenuePublicId = null,
             Title = $"Receipt Event {uniqueSuffix}",
             Description = "Event for receipt tests",

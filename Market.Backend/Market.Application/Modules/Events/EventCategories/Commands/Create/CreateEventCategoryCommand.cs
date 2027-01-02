@@ -1,6 +1,6 @@
 ﻿namespace Market.Application.Modules.Events.EventCategories.Commands.Create;
 
-public sealed class CreateEventCategoryCommand : IRequest<int>
+public sealed class CreateEventCategoryCommand : IRequest<Guid>
 {
     public required string Name { get; init; }
     public string? Slug { get; init; }

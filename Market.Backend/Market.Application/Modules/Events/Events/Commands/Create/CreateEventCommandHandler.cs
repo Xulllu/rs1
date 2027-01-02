@@ -12,10 +12,10 @@ public sealed class CreateEventCommandHandler(IAppDbContext ctx, IAppCurrentUser
 
         var category = await ctx.EventCategories
             .AsNoTracking()
-            .FirstOrDefaultAsync(c => c.Id == request.CategoryId, ct);
+            .FirstOrDefaultAsync(c => c.PublicId == request.CategoryPublicId, ct);
 
         if (category is null)
-            throw new MarketNotFoundException($"EventCategory (ID={request.CategoryId}) was not found.");
+            throw new MarketNotFoundException($"EventCategory (PublicId={request.CategoryPublicId}) was not found.");
 
         if (!category.IsEnabled)
             throw new MarketBusinessRuleException("event.disabledCategory", $"Category '{category.Name}' is disabled.");
@@ -63,7 +63,7 @@ public sealed class CreateEventCommandHandler(IAppDbContext ctx, IAppCurrentUser
         {
             PublicId = Guid.NewGuid(),
             OrganizerId = currentUser.UserId.Value,
-            CategoryId = request.CategoryId,
+            CategoryId = category.Id,
             VenueId = venueId,
             Title = title,
             Slug = slug,

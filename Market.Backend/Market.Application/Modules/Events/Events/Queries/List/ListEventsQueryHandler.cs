@@ -103,6 +103,8 @@ public sealed class ListEventsQueryHandler(IAppDbContext ctx, IAppCurrentUser cu
             IsOnline = x.IsOnline,
             Status = x.Status,
             IsFeatured = x.IsFeatured,
+            AverageRating = x.AverageRating,
+            ReviewCount = x.ReviewCount,
             CategoryId = x.CategoryId,
             CategoryName = x.Category!.Name,
             VenuePublicId = x.Venue != null ? x.Venue.PublicId : null,

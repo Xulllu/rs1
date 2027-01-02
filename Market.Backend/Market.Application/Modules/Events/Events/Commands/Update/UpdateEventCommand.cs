@@ -7,7 +7,7 @@ public sealed class UpdateEventCommand : IRequest<Unit>
     [JsonIgnore]
     public Guid PublicId { get; set; }
 
-    public required int CategoryId { get; init; }
+    public required Guid CategoryPublicId { get; init; }
     public Guid? VenuePublicId { get; init; }
     public required string Title { get; init; }
     public string? Slug { get; init; }

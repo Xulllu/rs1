@@ -5,11 +5,11 @@ public sealed class DeleteTagCommandHandler(IAppDbContext ctx)
 {
     public async Task<Unit> Handle(DeleteTagCommand request, CancellationToken ct)
     {
-        var tag = await ctx.Tags.FirstOrDefaultAsync(x => x.Id == request.Id, ct);
+        var tag = await ctx.Tags.FirstOrDefaultAsync(x => x.PublicId == request.PublicId, ct);
         if (tag is null)
-            throw new MarketNotFoundException($"Tag (ID={request.Id}) was not found.");
+            throw new MarketNotFoundException($"Tag (PublicId={request.PublicId}) was not found.");
 
-        var inUse = await ctx.EventTags.AnyAsync(et => et.TagId == request.Id, ct);
+        var inUse = await ctx.EventTags.AnyAsync(et => et.TagId == tag.Id, ct);
         if (inUse)
             throw new MarketConflictException("Cannot delete a tag that is assigned to events.");
 

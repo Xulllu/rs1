@@ -3,7 +3,7 @@ namespace Market.Application.Modules.Finance.ExchangeRates.Commands.Create;
 /// <summary>
 /// Adds a new rate for a currency (rates are never edited; a new rate replaces the old one from its <see cref="ValidFromUtc"/>).
 /// </summary>
-public sealed class CreateExchangeRateCommand : IRequest<int>
+public sealed class CreateExchangeRateCommand : IRequest<Guid>
 {
     /// <summary>Currency code, e.g. "USD" (case-insensitive). The base currency cannot get a rate.</summary>
     public string CurrencyCode { get; set; } = string.Empty;

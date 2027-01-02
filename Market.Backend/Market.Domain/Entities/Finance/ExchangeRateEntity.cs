@@ -14,6 +14,8 @@ public class ExchangeRateEntity : BaseEntity
     /// </summary>
     public const decimal EurRateToBam = 1.95583m;
 
+    public Guid PublicId { get; set; }
+
     /// <summary>
     /// Identifier of the currency this rate belongs to.
     /// </summary>
